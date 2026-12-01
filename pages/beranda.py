@@ -9,7 +9,6 @@ from auth import wajib_login
 FREETOGAME_GAMES_URL = "https://www.freetogame.com/api/games"
 FREETOGAME_GAME_DETAIL_URL = "https://www.freetogame.com/api/game"
 
-# set_page_config harus menjadi perintah Streamlit pertama di halaman
 st.set_page_config(
     page_title="Free To Play Game Database",
     page_icon="🎮",
@@ -36,9 +35,7 @@ SPEK_DEFAULT = {
     "storage": 60,
 }
 
-# ---------------------------------------------------------------------------
 # Inisialisasi session_state
-# ---------------------------------------------------------------------------
 if "spek_pc" not in st.session_state:
     st.session_state["spek_pc"] = dict(SPEK_DEFAULT)
 # None = belum login (harus sama dengan yang dipakai pages/test.py)
@@ -47,10 +44,7 @@ if "user_aktif" not in st.session_state:
 if "last_genre" not in st.session_state:
     st.session_state["last_genre"] = "Shooter"
 
-
-# ---------------------------------------------------------------------------
 # Fungsi bantu
-# ---------------------------------------------------------------------------
 @st.cache_data(ttl=300, show_spinner="Mengambil data dari FreeToGame API...")
 def ambil_data_freetogame(platform: str | None = None, category: str | None = None) -> list[dict]:
     """Mengambil daftar game dari FreeToGame Public API (GET /api/games)."""
@@ -87,15 +81,11 @@ def batasi(nilai, minimum: int, maksimum: int) -> int:
         return minimum
 
 
-# ---------------------------------------------------------------------------
-# Tampilan
-# ---------------------------------------------------------------------------
 st.title("🎮 Free To Play Game Database")
 st.caption("Sumber data: FreeToGame API (https://www.freetogame.com/api-doc)")
 
 tab_beranda, tab_spek = st.tabs(["🏠 Beranda", "🖥️ Spesifikasi PC"])
 
-# ============================ TAB BERANDA ==================================
 with tab_beranda:
     user = st.session_state["user_aktif"]
     st.info(
@@ -152,7 +142,6 @@ with tab_beranda:
                     )
                     st.write(row.get("short_description", ""))
 
-# ======================== TAB SPESIFIKASI PC ===============================
 with tab_spek:
     st.subheader("Spesifikasi PC / Laptop")
     st.write("Masukkan spesifikasi PC atau laptop kamu di bawah ini.")

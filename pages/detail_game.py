@@ -17,9 +17,7 @@ LABEL_SYARAT = {
     "storage": "Penyimpanan",
 }
 
-# ---------------------------------------------------------------------------
 # Game yang dipilih dari katalog
-# ---------------------------------------------------------------------------
 game_id = st.session_state.get("game_dipilih")
 
 if game_id is None:
@@ -42,9 +40,7 @@ if not game or not game.get("title"):
     st.warning("Data game tidak ditemukan.")
     st.stop()
 
-# ---------------------------------------------------------------------------
 # Informasi utama
-# ---------------------------------------------------------------------------
 st.title(f"🎮 {game['title']}")
 
 kiri, kanan = st.columns([2, 3], gap="large")
@@ -71,9 +67,8 @@ with kanan:
 
     st.divider()
 
-    # --- Rating dari pengguna ---
     st.subheader("Rating")
-    tempat_rating = st.empty()  # diisi setelah form diproses supaya langsung menampilkan nilai terbaru
+    tempat_rating = st.empty()
 
     rating_lama = rating_milik(game_id, user)
     with st.form(f"form_rating_{game_id}"):
@@ -98,9 +93,7 @@ with kanan:
 
 st.divider()
 
-# ---------------------------------------------------------------------------
 # Deskripsi, syarat sistem, screenshot
-# ---------------------------------------------------------------------------
 st.subheader("Deskripsi")
 st.write(game.get("description") or game.get("short_description") or "Tidak ada deskripsi.")
 

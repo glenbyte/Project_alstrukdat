@@ -6,7 +6,7 @@ import streamlit as st
 
 from auth import wajib_login
 from helper_game import ambil_semua_game, catat_riwayat, rata_rating
-from sorting import ALGORITMA, bandingkan, urutkan
+from sorting import ALGORITMA, urutkan
 
 st.set_page_config(page_title="Katalog Game & Filter", page_icon="🗂️", layout="wide")
 user = wajib_login()
@@ -20,10 +20,7 @@ OPSI_SORT_BY = {
     "Rating": "rating",
 }
 
-
-# ---------------------------------------------------------------------------
 # Fungsi bantu
-# ---------------------------------------------------------------------------
 def _simpan(key_widget: str, key_simpan: str) -> None:
     """Menyimpan pilihan filter ke session_state supaya tidak hilang saat pindah halaman."""
     st.session_state[key_simpan] = st.session_state[key_widget]
@@ -184,9 +181,7 @@ kata_kunci = keyword.strip()
 field_urut = OPSI_SORT_BY[sort_label]
 menaik = urutan == "Ascending"
 
-# ---------------------------------------------------------------------------
-# Catat riwayat pencarian (hanya jika kata kunci baru, supaya tidak tercatat berulang)
-# ---------------------------------------------------------------------------
+# Catat riwayat pencarian
 if kata_kunci:
     if kata_kunci != st.session_state.get("riwayat_terakhir"):
         catat_riwayat(user, kata_kunci, genre)
@@ -194,9 +189,7 @@ if kata_kunci:
 else:
     st.session_state["riwayat_terakhir"] = None
 
-# ---------------------------------------------------------------------------
 # Filter
-# ---------------------------------------------------------------------------
 def lolos_filter(g: dict) -> bool:
     if kata_kunci:
         k = kata_kunci.lower()
@@ -230,46 +223,11 @@ m2.metric("Urut Berdasarkan", f"{sort_label} ({'A→Z' if menaik else 'Z→A'})"
 m3.metric("Waktu Eksekusi", f"{waktu_ms:.3f} ms")
 m4.metric("Jumlah Perbandingan", f"{jumlah_banding:,}")
 
-with st.expander("📚 Penjelasan & perbandingan Merge Sort vs Quick Sort"):
-    baris, identik = bandingkan(hasil_filter, field_urut, menaik)
-    st.markdown(f"**Perbandingan pada data yang sedang ditampilkan ({len(hasil_filter)} game)**")
-    st.dataframe(pd.DataFrame(baris), hide_index=True, width="stretch")
-    if identik:
-        st.caption("✅ Kedua algoritma menghasilkan urutan yang persis sama. Yang berbeda hanya cara kerja dan jumlah langkahnya.")
-    st.caption("Waktu eksekusi bisa sedikit berbeda setiap kali dijalankan.")
-
-    kiri, kanan = st.columns(2)
-    with kiri:
-        st.markdown(
-            """
-**Merge Sort**
-1. **Bagi** data menjadi dua bagian sama besar, terus-menerus sampai tersisa 1 elemen.
-2. **Gabung** (merge) dua bagian yang sudah terurut dengan membandingkan elemen terdepan masing-masing.
-3. Selalu memerlukan sekitar *n log n* perbandingan, jadi waktunya **stabil** untuk semua jenis data.
-4. Kekurangannya butuh memori tambahan untuk menampung hasil penggabungan.
-"""
-        )
-    with kanan:
-        st.markdown(
-            """
-**Quick Sort**
-1. **Pilih pivot** (di sini elemen tengah).
-2. **Partisi**: elemen yang harus tampil lebih dulu dari pivot dipindah ke kiri, sisanya ke kanan. Pivot kini berada di posisi akhirnya.
-3. Ulangi (rekursif) pada bagian kiri dan kanan pivot.
-4. Rata-rata cepat dan hemat memori (*in-place*), tetapi bisa turun menjadi *n²* bila pivot selalu buruk.
-"""
-        )
-
 st.divider()
-
-# ---------------------------------------------------------------------------
-# Tampilan hasil
-# ---------------------------------------------------------------------------
 if not hasil:
     st.warning("Tidak ada game yang cocok dengan filter saat ini.")
     st.stop()
 
-# Kembali ke halaman 1 jika filter/pengurutan berubah
 tanda = (kata_kunci, genre, platform, rentang_tahun, rating_min, algoritma, sort_label, urutan, tampilan)
 if st.session_state.get("f_tanda") != tanda:
     st.session_state["f_tanda"] = tanda
