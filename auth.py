@@ -2,7 +2,7 @@ import re
 import streamlit as st
 
 # Data yang tetap disimpan saat logout (sisanya dihapus)
-KEY_TETAP = ["akun_pengguna", "riwayat_pencarian"]
+KEY_TETAP = ["akun_pengguna", "riwayat_pencarian", "rating_game"]
 
 
 def validasi_password(password: str) -> tuple[bool, str]:
