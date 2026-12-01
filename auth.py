@@ -4,7 +4,6 @@ import streamlit as st
 # Data yang tetap disimpan saat logout (sisanya dihapus)
 KEY_TETAP = ["akun_pengguna", "riwayat_pencarian", "rating_game"]
 
-
 def validasi_password(password: str) -> tuple[bool, str]:
     """Syarat password: min. 8 karakter, 1 angka, dan 1 simbol spesial."""
     if len(password) < 8:
@@ -40,7 +39,6 @@ def _tampilkan_halaman_auth() -> None:
         tab_login, tab_register = st.tabs(["Login", "Register"])
         akun = st.session_state["akun_pengguna"]
 
-        # --- Login ---
         with tab_login:
             with st.form("form_login"):
                 username_login = st.text_input("Nama Akun")
@@ -103,7 +101,6 @@ def wajib_login() -> str:
     with st.sidebar:
         st.success(f"Login sebagai **{user}**")
         if st.button("Logout", key="tombol_logout", use_container_width=True):
-            # Hapus data sesi akun ini, tapi biarkan daftar akun tetap ada
             for key in list(st.session_state.keys()):
                 if key not in KEY_TETAP:
                     del st.session_state[key]

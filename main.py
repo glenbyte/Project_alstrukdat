@@ -7,10 +7,8 @@ wishlist = st.Page("pages/wishlist_dan_ekspor.py", title="Wishlist & Ekspor", ic
 akun = st.Page("pages/akun_dan_riwayat.py", title="Akun & Riwayat", icon="👤")
 
 try:
-    # visibility="hidden": tidak tampil di sidebar, tetapi tetap bisa dibuka lewat st.switch_page
     detail = st.Page("pages/detail_game.py", title="Detail Game", icon="🎮", visibility="hidden")
 except TypeError:
-    # Streamlit versi lama belum mengenal parameter visibility -> halaman tetap tampil di sidebar
     detail = st.Page("pages/detail_game.py", title="Detail Game", icon="🎮")
 
 pg = st.navigation([beranda, katalog, rekomendasi, wishlist, akun, detail])
