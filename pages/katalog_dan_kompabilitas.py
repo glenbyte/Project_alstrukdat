@@ -210,18 +210,10 @@ def lolos_filter(g: dict) -> bool:
 
 hasil_filter = [g for g in games if lolos_filter(g)]
 
-# ---------------------------------------------------------------------------
 # Sorting manual (Merge Sort / Quick Sort) -> lihat sorting.py
-# ---------------------------------------------------------------------------
-hasil, waktu_ms, jumlah_banding = urutkan(hasil_filter, field_urut, algoritma, menaik)
+hasil, _, _ = urutkan(hasil_filter, field_urut, algoritma, menaik)
 
 st.info(f"Menampilkan **{len(hasil)}** dari **{len(games)}** game")
-
-m1, m2, m3, m4 = st.columns(4)
-m1.metric("Metode Sorting", algoritma)
-m2.metric("Urut Berdasarkan", f"{sort_label} ({'A→Z' if menaik else 'Z→A'})")
-m3.metric("Waktu Eksekusi", f"{waktu_ms:.3f} ms")
-m4.metric("Jumlah Perbandingan", f"{jumlah_banding:,}")
 
 st.divider()
 if not hasil:
