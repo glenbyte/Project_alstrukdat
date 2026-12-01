@@ -2,9 +2,12 @@ import pandas as pd
 import requests
 import streamlit as st
 
+from auth import wajib_login
+
 API_URL = "https://www.freetogame.com/api/games"
 
 st.set_page_config(page_title="Katalog Game & Filter - Preview", page_icon="🗂️", layout="wide")
+wajib_login()
 
 
 @st.cache_data(ttl=300, show_spinner="Memuat katalog FreeToGame...")

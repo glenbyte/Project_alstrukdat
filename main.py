@@ -3,14 +3,20 @@ import pandas as pd
 import requests
 import streamlit as st
 
+from auth import wajib_login
+
 FREETOGAME_GAMES_URL = "https://www.freetogame.com/api/games"
 FREETOGAME_GAME_DETAIL_URL = "https://www.freetogame.com/api/game"
 
+# set_page_config harus menjadi perintah Streamlit pertama di halaman
 st.set_page_config(
     page_title="Free To Play Game Database",
     page_icon="🎮",
     layout="wide",
 )
+
+# Wajib login dulu: jika belum login, hanya form Login/Register yang tampil
+wajib_login()
 
 OPSI_OS = ["Windows 10 / 11", "Windows 7 / 8", "Linux", "macOS"]
 OPSI_CPU = [
@@ -40,6 +46,10 @@ if "user_aktif" not in st.session_state:
 if "last_genre" not in st.session_state:
     st.session_state["last_genre"] = "Shooter"
 
+
+# ---------------------------------------------------------------------------
+# Fungsi bantu
+# ---------------------------------------------------------------------------
 @st.cache_data(ttl=300, show_spinner="Mengambil data dari FreeToGame API...")
 def ambil_data_freetogame(platform: str | None = None, category: str | None = None) -> list[dict]:
     """Mengambil daftar game dari FreeToGame Public API (GET /api/games)."""
@@ -86,9 +96,9 @@ tab_beranda, tab_spek = st.tabs(["🏠 Beranda", "🖥️ Spesifikasi PC"])
 
 # ============================ TAB BERANDA ==================================
 with tab_beranda:
-    user = st.session_state["user_aktif"] or "Belum login"
+    user = st.session_state["user_aktif"]
     st.info(
-        f"Akun aktif: **{user}** | "
+        f"Selamat datang, **{user}** | "
         f"Perangkat: **{st.session_state['spek_pc']['nama']}**. "
         "Gunakan menu halaman di sidebar kiri untuk membuka halaman lainnya."
     )
