@@ -44,10 +44,7 @@ def _teks_rating(game: dict) -> str:
         return "Belum ada rating"
     return f"⭐ {game['rating']} ({game['jumlah_rating']} rating)"
 
-
-# ---------------------------------------------------------------------------
 # Data
-# ---------------------------------------------------------------------------
 st.title("🗂️ Katalog Game & Filter")
 st.caption("Data dari FreeToGame API • Klik judul game (mode Kartu) atau pilih baris (mode Tabel) untuk melihat detail")
 
@@ -66,9 +63,7 @@ for g in data_api:
     nilai, jumlah = rata_rating(g["id"])
     games.append({**g, "rating": nilai, "jumlah_rating": jumlah})
 
-# ---------------------------------------------------------------------------
 # Sidebar: filter & pengurutan
-# ---------------------------------------------------------------------------
 with st.sidebar:
     st.header("Filter & Urutkan")
 

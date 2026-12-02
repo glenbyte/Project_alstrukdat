@@ -1,11 +1,9 @@
 import re
 import streamlit as st
 
-# Data yang tetap disimpan saat logout (sisanya dihapus)
 KEY_TETAP = ["akun_pengguna", "riwayat_pencarian", "rating_game"]
 
 def validasi_password(password: str) -> tuple[bool, str]:
-    """Syarat password: min. 8 karakter, 1 angka, dan 1 simbol spesial."""
     if len(password) < 8:
         return False, "Password harus memiliki minimal 8 karakter."
     if not re.search(r"\d", password):
@@ -16,7 +14,6 @@ def validasi_password(password: str) -> tuple[bool, str]:
 
 
 def _siapkan_data_akun() -> None:
-    """Membuat data akun sementara di session_state jika belum ada."""
     if "akun_pengguna" not in st.session_state:
         st.session_state["akun_pengguna"] = {
             "neo_demo": {"tanggal_lahir": "2006-05-12", "password": "Neo@1234"},
@@ -86,11 +83,6 @@ def _tampilkan_halaman_auth() -> None:
 
 
 def wajib_login() -> str:
-    """Penjaga halaman: panggil di awal setiap halaman, setelah st.set_page_config.
-
-    - Belum login: tampilkan form login/register lalu hentikan halaman (st.stop).
-    - Sudah login: tampilkan info akun + tombol Logout di sidebar, kembalikan nama akun.
-    """
     _siapkan_data_akun()
 
     user = st.session_state["user_aktif"]

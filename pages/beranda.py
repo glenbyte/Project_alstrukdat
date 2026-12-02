@@ -15,7 +15,6 @@ st.set_page_config(
     layout="wide",
 )
 
-# Wajib login dulu: jika belum login, hanya form Login/Register yang tampil
 wajib_login()
 
 OPSI_OS = ["Windows 10 / 11", "Windows 7 / 8", "Linux", "macOS"]
@@ -38,7 +37,6 @@ SPEK_DEFAULT = {
 # Inisialisasi session_state
 if "spek_pc" not in st.session_state:
     st.session_state["spek_pc"] = dict(SPEK_DEFAULT)
-# None = belum login (harus sama dengan yang dipakai pages/test.py)
 if "user_aktif" not in st.session_state:
     st.session_state["user_aktif"] = None
 if "last_genre" not in st.session_state:
@@ -47,7 +45,6 @@ if "last_genre" not in st.session_state:
 # Fungsi bantu
 @st.cache_data(ttl=300, show_spinner="Mengambil data dari FreeToGame API...")
 def ambil_data_freetogame(platform: str | None = None, category: str | None = None) -> list[dict]:
-    """Mengambil daftar game dari FreeToGame Public API (GET /api/games)."""
     params = {}
     if platform and platform != "All":
         params["platform"] = platform.lower()
@@ -61,7 +58,6 @@ def ambil_data_freetogame(platform: str | None = None, category: str | None = No
 
 
 def ambil_detail_game_freetogame(game_id: int) -> dict:
-    """Mengambil detail satu game dari FreeToGame API (GET /api/game?id=...)."""
     response = requests.get(FREETOGAME_GAME_DETAIL_URL, params={"id": game_id}, timeout=15)
     response.raise_for_status()
     data = response.json()
@@ -69,12 +65,10 @@ def ambil_detail_game_freetogame(game_id: int) -> dict:
 
 
 def index_opsi(opsi: list[str], nilai: str) -> int:
-    """Index nilai di dalam daftar opsi; 0 jika tidak ditemukan."""
     return opsi.index(nilai) if nilai in opsi else 0
 
 
 def batasi(nilai, minimum: int, maksimum: int) -> int:
-    """Memastikan nilai berada di dalam rentang widget agar tidak error."""
     try:
         return max(minimum, min(maksimum, int(nilai)))
     except (TypeError, ValueError):
@@ -113,8 +107,6 @@ with tab_beranda:
         col3.metric("Platform Tersedia", "-")
 
     st.divider()
-
-    # Game serupa berdasarkan genre terakhir dicari
     genre_pilihan = st.selectbox(
         "Genre game yang ingin dilihat:",
         options=OPSI_GENRE,
@@ -203,5 +195,4 @@ with tab_spek:
     )
 
     if st.button("Lanjut ke Katalog Game"):
-        # Nama file harus persis sama (huruf kecil) dengan file di folder pages/
         st.switch_page("pages/katalog_dan_kompabilitas.py")
