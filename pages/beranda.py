@@ -151,7 +151,7 @@ with tab_spek:
                     st.session_state["spek_pc"] = {**SPEK_DEFAULT, **data}
                     st.success("Profil dari file JSON berhasil dimuat.")
                 else:
-                    st.error("Format JSON salah: isi file harus berupa objek (key-value).")
+                    st.error("Format JSON salah.")
 
     spek = st.session_state["spek_pc"]
 

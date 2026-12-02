@@ -16,8 +16,8 @@ def validasi_password(password: str) -> tuple[bool, str]:
 def _siapkan_data_akun() -> None:
     if "akun_pengguna" not in st.session_state:
         st.session_state["akun_pengguna"] = {
-            "neo_demo": {"tanggal_lahir": "2006-05-12", "password": "Neo@1234"},
-            "glen_demo": {"tanggal_lahir": "2006-08-21", "password": "Glen#1234"},
+            "neo_demo": {"tanggal_lahir": "2007-04-30", "password": "Neo@1234"},
+            "glen_demo": {"tanggal_lahir": "2007-05-13", "password": "Glen#1234"},
         }
     if "user_aktif" not in st.session_state:
         st.session_state["user_aktif"] = None
@@ -53,7 +53,6 @@ def _tampilkan_halaman_auth() -> None:
                         st.session_state["user_aktif"] = nama
                         st.rerun()
 
-        # --- Register ---
         with tab_register:
             with st.form("form_register"):
                 username_reg = st.text_input("Nama Akun Unik")
