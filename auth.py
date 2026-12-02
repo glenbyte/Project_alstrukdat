@@ -30,7 +30,6 @@ def _tampilkan_halaman_auth() -> None:
         st.subheader("Silakan login untuk melanjutkan")
         st.info(
             "Belum punya akun? Buka tab **Register** dulu. "
-            "Akun demo: `neo_demo` / `Neo@1234` atau `glen_demo` / `Glen#1234`."
         )
 
         tab_login, tab_register = st.tabs(["Login", "Register"])
