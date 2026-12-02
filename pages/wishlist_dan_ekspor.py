@@ -4,6 +4,10 @@ from fpdf import FPDF
 import pandas as pd
 import streamlit as st
 
+from auth import wajib_login
+
+wajib_login()
+
 st.divider()
 st.subheader("Wishlist & Ekspor")
 

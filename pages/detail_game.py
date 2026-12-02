@@ -106,7 +106,7 @@ if isinstance(syarat, dict) and any(syarat.values()):
 
 screenshots = []
 for s in game.get("screenshots") or []:
-    url = s.get("image") if isinstance(s, dict) else s  # bisa berupa objek {"image": url} atau langsung url
+    url = s.get("image") if isinstance(s, dict) else s
     if isinstance(url, str) and url:
         screenshots.append(url)
 if screenshots:
