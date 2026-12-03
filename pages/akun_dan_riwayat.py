@@ -3,7 +3,7 @@ import streamlit as st
 
 from auth import wajib_login
 
-st.set_page_config(page_title="Akun & Riwayat Pencarian", page_icon="👤", layout="wide")
+st.set_page_config(page_title="Akun & Riwayat Pencarian", page_icon="", layout="wide")
 
 user = wajib_login()
 
@@ -16,7 +16,7 @@ if "riwayat_pencarian" not in st.session_state:
         {"Nama Akun": "glen_demo", "Nama Game": "Genshin Impact", "Genre": "RPG"},
     ]
 
-st.title("👤 Akun & Riwayat Pencarian")
+st.title("Akun & Riwayat Pencarian")
 
 data_akun = st.session_state["akun_pengguna"].get(user, {})
 col_a, col_b = st.columns(2)

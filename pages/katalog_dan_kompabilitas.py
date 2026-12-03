@@ -22,7 +22,6 @@ OPSI_SORT_BY = {
 
 # Fungsi bantu
 def _simpan(key_widget: str, key_simpan: str) -> None:
-    """Menyimpan pilihan filter ke session_state supaya tidak hilang saat pindah halaman."""
     st.session_state[key_simpan] = st.session_state[key_widget]
 
 
@@ -45,8 +44,8 @@ def _teks_rating(game: dict) -> str:
     return f"⭐ {game['rating']} ({game['jumlah_rating']} rating)"
 
 # Data
-st.title("🗂️ Katalog Game & Filter")
-st.caption("Data dari FreeToGame API • Klik judul game (mode Kartu) atau pilih baris (mode Tabel) untuk melihat detail")
+st.title("Katalog Game & Filter")
+st.caption("Klik judul game atau pilih baris untuk melihat detail")
 
 try:
     data_api = ambil_semua_game()

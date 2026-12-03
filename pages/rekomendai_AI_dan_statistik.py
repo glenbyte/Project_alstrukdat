@@ -53,7 +53,7 @@ if find_dotenv is not None:
         except OSError:
             pass
 
-st.set_page_config(page_title="Rekomendasi AI & Statistik", page_icon="📊", layout="wide")
+st.set_page_config(page_title="Rekomendasi AI & Statistik", page_icon="", layout="wide")
 user = wajib_login()
 
 # Konstanta
@@ -136,7 +136,6 @@ def grid_kartu(daftar: list[dict], prefix: str, kolom: int, tambahan: dict | Non
                 info = tambahan.get(g["id"], {})
                 kartu_game(g, prefix, info.get("alasan"), info.get("beban"))
 
-# Gemini
 def ambil_api_key() -> str | None:
     kunci = os.getenv("GEMINI_API_KEY")
     if not kunci:
@@ -147,28 +146,28 @@ def ambil_api_key() -> str | None:
     return kunci.strip() if kunci else None
 
 
-def diagnosa_env() -> list[str]:
-    if dotenv_values is None:
-        return ["❌ Paket `python-dotenv` belum terpasang. Jalankan `uv sync`."]
-    if not JALUR_ENV:
-        return [
-            "❌ File `.env` tidak ditemukan. Pastikan namanya persis `.env` (bukan `.env.txt`) "
-            "dan letaknya di folder utama proyek (sejajar `main.py`)."
-        ]
-    baris = [f"✅ File `.env` ditemukan di: `{JALUR_ENV}`"]
-    try:
-        isi, encoding = baca_env(JALUR_ENV)
-    except OSError as exc:
-        return baris + [f"❌ File `.env` tidak bisa dibaca: {exc}"]
-    baris.append(f"Encoding file: **{encoding}**")
-    if encoding != "UTF-8":
-        baris.append("⚠️ Sebaiknya simpan ulang sebagai UTF-8 (di VS Code: klik tulisan encoding di pojok kanan bawah → Save with Encoding → UTF-8).")
-    baris.append("Nama variabel yang terbaca di dalamnya: " + (", ".join(f"`{n!r}`" for n in isi) or "(kosong)"))
-    if "GEMINI_API_KEY" not in isi:
-        baris.append("❌ Tidak ada variabel bernama `GEMINI_API_KEY`. Periksa ejaan dan pastikan formatnya `GEMINI_API_KEY=isi_key`.")
-    elif not (isi["GEMINI_API_KEY"] or "").strip():
-        baris.append("❌ `GEMINI_API_KEY` ada tetapi nilainya kosong. Tempel key setelah tanda `=`.")
-    return baris
+# def diagnosa_env() -> list[str]:
+#     if dotenv_values is None:
+#         return ["❌ Paket `python-dotenv` belum terpasang. Jalankan `uv sync`."]
+#     if not JALUR_ENV:
+#         return [
+#             "❌ File `.env` tidak ditemukan. Pastikan namanya persis `.env` (bukan `.env.txt`) "
+#             "dan letaknya di folder utama proyek (sejajar `main.py`)."
+#         ]
+#     baris = [f"✅ File `.env` ditemukan di: `{JALUR_ENV}`"]
+#     try:
+#         isi, encoding = baca_env(JALUR_ENV)
+#     except OSError as exc:
+#         return baris + [f"❌ File `.env` tidak bisa dibaca: {exc}"]
+#     baris.append(f"Encoding file: **{encoding}**")
+#     if encoding != "UTF-8":
+#         baris.append("⚠️ Sebaiknya simpan ulang sebagai UTF-8 (di VS Code: klik tulisan encoding di pojok kanan bawah → Save with Encoding → UTF-8).")
+#     baris.append("Nama variabel yang terbaca di dalamnya: " + (", ".join(f"`{n!r}`" for n in isi) or "(kosong)"))
+#     if "GEMINI_API_KEY" not in isi:
+#         baris.append("❌ Tidak ada variabel bernama `GEMINI_API_KEY`. Periksa ejaan dan pastikan formatnya `GEMINI_API_KEY=isi_key`.")
+#     elif not (isi["GEMINI_API_KEY"] or "").strip():
+#         baris.append("❌ `GEMINI_API_KEY` ada tetapi nilainya kosong. Tempel key setelah tanda `=`.")
+#     return baris
 
 
 def spek_pengguna() -> dict | None:
@@ -290,16 +289,7 @@ def buat_rekomendasi(games: list[dict], spek: dict | None, dikecualikan: set) ->
     pilihan, tema, sumber, catatan = [], "", "acak", ""
 
     kunci = ambil_api_key()
-    # if not kunci:
-    #     catatan = "API key Gemini belum diatur, jadi yang tampil adalah pilihan acak biasa (lihat petunjuk di bawah)."
-    # else:
-    #     try:
-    #         tema, pilihan = tanya_gemini(kandidat, spek, kunci)
-    #         sumber = "gemini"
-    #     except (GeminiError, requests.RequestException) as exc:
-    #         catatan = f"Gemini tidak bisa dipakai saat ini ({exc}). Yang tampil adalah pilihan acak biasa."
 
-    # Lengkapi sampai JUMLAH_REKOMENDASI jika Gemini memberi lebih sedikit (atau gagal)
     terpakai = {p["id"] for p in pilihan}
     sisa = [g for g in kandidat if g["id"] not in terpakai]
     random.shuffle(sisa)
@@ -460,7 +450,7 @@ with kepala_kiri:
     else:
         st.caption("Kamu belum mengisi spesifikasi PC, jadi rekomendasi dipilih secara acak.")
 with kepala_kanan:
-    baru = st.button("🔄Rekomendasi Baru", width="stretch")
+    baru = st.button("Rekomendasi Baru", width="stretch")
 
 if not spek:
     if st.button("Isi Spesifikasi PC"):
@@ -475,14 +465,14 @@ if (
     state is None
     or state["tanggal"] != date.today().isoformat()
     or state["sig"] != sig_sekarang
-    or state.get("punya_kunci") != bool(ambil_api_key())  # key baru ditambahkan/dihapus -> perbarui
+    or state.get("punya_kunci") != bool(ambil_api_key())
 ):
     with st.spinner("Gemini sedang memilihkan game untukmu..."):
         state = buat_rekomendasi(games, spek, set(st.session_state.get("rek_riwayat", [])))
     st.session_state["rek_state"] = state
     riwayat = st.session_state.setdefault("rek_riwayat", [])
     riwayat.extend(p["id"] for p in state["pilihan"])
-    del riwayat[:-24]  # simpan 24 rekomendasi terakhir saja
+    del riwayat[:-24]
 
 if state["sumber"] == "gemini":
     st.success(f"✨ **{state['tema']}** — dipilihkan oleh Gemini ({date.today().strftime('%d/%m/%Y')})")
@@ -490,20 +480,7 @@ else:
     st.info(f"**{state['tema']}**")
 if state["catatan"]:
     st.warning(state["catatan"])
-
-# if not ambil_api_key():
-#     with st.expander("Cara mengaktifkan Gemini"):
-#         st.markdown(
-#             "1. Buat file bernama `.env` di folder utama proyek (sejajar `main.py`).\n"
-#             "2. Isi dengan satu baris: `GEMINI_API_KEY=isi_api_key_kamu`\n"
-#             "3. Jalankan ulang aplikasi.\n\n"
-#             "File `.env` sudah masuk `.gitignore`, jadi tidak ikut ter-commit. "
-#             "**Jangan menulis API key langsung di kode atau membagikannya ke orang lain.**"
-#         )
-#         st.markdown("**🔎 Hasil pengecekan otomatis:**")
-#         for baris in diagnosa_env():
-#             st.markdown(baris)
-
+    
 rekomendasi = [peta_game[p["id"]] for p in state["pilihan"] if p["id"] in peta_game]
 tambahan = {p["id"]: {"alasan": p["alasan"], "beban": p["beban"]} for p in state["pilihan"]}
 grid_kartu(rekomendasi, "rek", 3, tambahan)
@@ -561,7 +538,7 @@ with acak_kiri:
     st.header("Jelajahi Game Acak")
     st.caption("Klik judul game untuk membuka halaman detailnya.")
 with acak_kanan:
-    acak_ulang = st.button("🔀 Acak Ulang", width="stretch")
+    acak_ulang = st.button("Acak Ulang", width="stretch")
 
 if acak_ulang or "acak_ids" not in st.session_state:
     st.session_state["acak_ids"] = [g["id"] for g in random.sample(games, min(JUMLAH_ACAK, len(games)))]

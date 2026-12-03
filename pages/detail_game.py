@@ -4,7 +4,7 @@ import streamlit as st
 from auth import wajib_login
 from helper_game import ambil_detail_game, beri_rating, rata_rating, rating_milik
 
-st.set_page_config(page_title="Detail Game", page_icon="🎮", layout="wide")
+st.set_page_config(page_title="Detail Game", page_icon="", layout="wide")
 user = wajib_login()
 
 HALAMAN_KATALOG = "pages/katalog_dan_kompabilitas.py"
@@ -21,7 +21,7 @@ LABEL_SYARAT = {
 game_id = st.session_state.get("game_dipilih")
 
 if game_id is None:
-    st.title("🎮 Detail Game")
+    st.title("Detail Game")
     st.info("Belum ada game yang dipilih. Buka katalog, lalu klik judul game yang ingin dilihat.")
     if st.button("⬅ Ke Katalog Game"):
         st.switch_page(HALAMAN_KATALOG)
@@ -41,7 +41,7 @@ if not game or not game.get("title"):
     st.stop()
 
 # Informasi utama
-st.title(f"🎮 {game['title']}")
+st.title(f"{game['title']}")
 
 kiri, kanan = st.columns([2, 3], gap="large")
 
@@ -51,7 +51,7 @@ with kiri:
     if game.get("game_url"):
         st.link_button("🔗 Kunjungi / Mainkan Game", game["game_url"])
     if game.get("freetogame_profile_url"):
-        st.link_button("📄 Halaman di FreeToGame", game["freetogame_profile_url"])
+        st.link_button("Halaman di FreeToGame", game["freetogame_profile_url"])
 
 with kanan:
     st.subheader("Informasi Game")

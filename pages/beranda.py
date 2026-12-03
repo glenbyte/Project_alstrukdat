@@ -10,7 +10,6 @@ FREETOGAME_GAME_DETAIL_URL = "https://www.freetogame.com/api/game"
 
 st.set_page_config(
     page_title="Free To Play Game Database",
-    page_icon="🎮",
     layout="wide",
 )
 
@@ -74,16 +73,14 @@ def batasi(nilai, minimum: int, maksimum: int) -> int:
     except (TypeError, ValueError):
         return minimum
 
-st.title("🎮 Free To Play Game Database")
-st.caption("Sumber data: FreeToGame API (https://www.freetogame.com/api-doc)")
+st.title("Free To Play Game Database")
 
-tab_beranda, tab_spek = st.tabs(["🏠 Beranda", "🖥️ Spesifikasi PC"])
+tab_beranda, tab_spek = st.tabs(["Beranda", "Spesifikasi PC"])
 
 with tab_beranda:
     user = st.session_state["user_aktif"]
     st.info(
         f"Selamat datang, **{user}** | "
-        f"Perangkat: **{st.session_state['spek_pc']['nama']}**. "
         "Gunakan menu halaman di sidebar kiri untuk membuka halaman lainnya."
     )
 
