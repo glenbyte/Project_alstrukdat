@@ -20,7 +20,6 @@ def ambil_detail_game(game_id: int) -> dict:
     return data if isinstance(data, dict) else {}
 
 def rata_rating(game_id: int) -> tuple[float, int]:
-    """Mengembalikan (rata-rata rating, jumlah pemberi rating). (0.0, 0) jika belum ada."""
     nilai = st.session_state.get("rating_game", {}).get(str(game_id), {})
     if not nilai:
         return 0.0, 0

@@ -2,7 +2,6 @@ import time
 
 # Pembanding
 def lebih_dulu(a, b, menaik: bool, hitung: dict) -> bool:
-    """True jika kunci a harus berada SEBELUM kunci b. Setiap pemanggilan = 1 perbandingan."""
     hitung["n"] += 1
     return a < b if menaik else a > b
 
@@ -83,7 +82,6 @@ INFO_ALGORITMA = {
 
 
 def buat_kunci(game: dict, field: str) -> tuple:
-    """Kunci pembanding: (nilai field, judul, id). Judul & id menjadi pemutus seri."""
     nilai = game.get(field)
     if field == "rating":
         utama = float(nilai or 0)
@@ -93,10 +91,6 @@ def buat_kunci(game: dict, field: str) -> tuple:
 
 
 def urutkan(games: list[dict], field: str, algoritma: str, menaik: bool = True):
-    """Mengurutkan games dengan algoritma pilihan.
-
-    Mengembalikan (daftar_game_terurut, waktu_ms, jumlah_perbandingan).
-    """
     pasangan = [(buat_kunci(g, field), g) for g in games]
     hitung = {"n": 0}
 
@@ -108,10 +102,6 @@ def urutkan(games: list[dict], field: str, algoritma: str, menaik: bool = True):
 
 
 def bandingkan(games: list[dict], field: str, menaik: bool = True):
-    """Menjalankan kedua algoritma pada data yang sama.
-
-    Mengembalikan (baris_tabel, hasil_identik).
-    """
     baris, hasil_urut = [], []
     for nama in ALGORITMA:
         terurut, waktu_ms, banding = urutkan(games, field, nama, menaik)

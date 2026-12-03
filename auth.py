@@ -27,6 +27,7 @@ def _tampilkan_halaman_auth() -> None:
     _, tengah, _ = st.columns([1, 2, 1])
     with tengah:
         st.title("NoPayPlay")
+        st.caption("Gerbang Utamamu Menuju Semesta Game Free To Play")
         st.subheader("Silakan login untuk melanjutkan")
         st.info(
             "Belum punya akun? Buka tab **Register** dulu. "
