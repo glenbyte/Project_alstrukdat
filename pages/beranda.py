@@ -9,10 +9,9 @@ FREETOGAME_GAMES_URL = "https://www.freetogame.com/api/games"
 FREETOGAME_GAME_DETAIL_URL = "https://www.freetogame.com/api/game"
 
 st.set_page_config(
-    page_title="Free To Play Game Database",
-    layout="wide",
+    page_title="NoPayPlay",
+    layout="wide"
 )
-
 wajib_login()
 
 OPSI_OS = ["Windows 10 / 11", "Windows 7 / 8", "Linux", "macOS"]
@@ -73,7 +72,8 @@ def batasi(nilai, minimum: int, maksimum: int) -> int:
     except (TypeError, ValueError):
         return minimum
 
-st.title("Free To Play Game Database")
+st.title("NoPayPlay")
+st.caption("Gerbang Utamamu Menuju Semesta Game Free To Play")
 
 tab_beranda, tab_spek = st.tabs(["Beranda", "Spesifikasi PC"])
 

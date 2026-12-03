@@ -3,7 +3,7 @@ import streamlit as st
 
 from auth import wajib_login
 
-st.set_page_config(page_title="Akun & Riwayat Pencarian", page_icon="", layout="wide")
+st.set_page_config(page_title="Akun Kamu", page_icon="", layout="wide")
 
 user = wajib_login()
 
@@ -16,7 +16,7 @@ if "riwayat_pencarian" not in st.session_state:
         {"Nama Akun": "glen_demo", "Nama Game": "Genshin Impact", "Genre": "RPG"},
     ]
 
-st.title("Akun & Riwayat Pencarian")
+st.title("Akun Kamu")
 
 data_akun = st.session_state["akun_pengguna"].get(user, {})
 col_a, col_b = st.columns(2)
@@ -40,7 +40,7 @@ else:
     )
 
 st.divider()
-st.markdown("**Simulasi Tambah Riwayat Pencarian (Preview)**")
+st.markdown("**Tambah Riwayat Pencarian**")
 with st.form("form_tambah_riwayat"):
     col1, col2 = st.columns(2)
     nama_game_cari = col1.text_input("Nama Game yang Dicari", placeholder="Contoh: Overwatch 2")

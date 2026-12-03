@@ -26,7 +26,7 @@ def _siapkan_data_akun() -> None:
 def _tampilkan_halaman_auth() -> None:
     _, tengah, _ = st.columns([1, 2, 1])
     with tengah:
-        st.title("🎮 Free To Play Game Database")
+        st.title("NoPayPlay")
         st.subheader("Silakan login untuk melanjutkan")
         st.info(
             "Belum punya akun? Buka tab **Register** dulu. "

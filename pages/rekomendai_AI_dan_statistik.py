@@ -24,14 +24,7 @@ except ImportError:  # python-dotenv belum terpasang
 JALUR_ENV = ""
 ENCODING_ENV = ""
 
-
 def baca_env(jalur: str) -> tuple[dict, str]:
-    """Membaca file .env dan mengenali encoding-nya.
-
-    File .env di Windows sering tersimpan sebagai UTF-8 dengan BOM atau UTF-16
-    (misalnya dibuat lewat Notepad atau perintah `echo ... > .env` di PowerShell).
-    Format seperti itu membuat python-dotenv biasa gagal membaca nama variabelnya.
-    """
     mentah = Path(jalur).read_bytes()
     if mentah.startswith((b"\xff\xfe", b"\xfe\xff")):
         enc, nama = "utf-16", "UTF-16"
@@ -40,7 +33,6 @@ def baca_env(jalur: str) -> tuple[dict, str]:
     else:
         enc, nama = "utf-8", "UTF-8"
     return dotenv_values(stream=io.StringIO(mentah.decode(enc, errors="replace"))), nama
-
 
 if find_dotenv is not None:
     JALUR_ENV = find_dotenv() or find_dotenv(usecwd=True)
@@ -53,7 +45,7 @@ if find_dotenv is not None:
         except OSError:
             pass
 
-st.set_page_config(page_title="Rekomendasi AI & Statistik", page_icon="", layout="wide")
+st.set_page_config(page_title="Rekomendasi AI", page_icon="", layout="wide")
 user = wajib_login()
 
 # Konstanta
@@ -144,30 +136,6 @@ def ambil_api_key() -> str | None:
         except Exception:
             kunci = None
     return kunci.strip() if kunci else None
-
-
-# def diagnosa_env() -> list[str]:
-#     if dotenv_values is None:
-#         return ["❌ Paket `python-dotenv` belum terpasang. Jalankan `uv sync`."]
-#     if not JALUR_ENV:
-#         return [
-#             "❌ File `.env` tidak ditemukan. Pastikan namanya persis `.env` (bukan `.env.txt`) "
-#             "dan letaknya di folder utama proyek (sejajar `main.py`)."
-#         ]
-#     baris = [f"✅ File `.env` ditemukan di: `{JALUR_ENV}`"]
-#     try:
-#         isi, encoding = baca_env(JALUR_ENV)
-#     except OSError as exc:
-#         return baris + [f"❌ File `.env` tidak bisa dibaca: {exc}"]
-#     baris.append(f"Encoding file: **{encoding}**")
-#     if encoding != "UTF-8":
-#         baris.append("⚠️ Sebaiknya simpan ulang sebagai UTF-8 (di VS Code: klik tulisan encoding di pojok kanan bawah → Save with Encoding → UTF-8).")
-#     baris.append("Nama variabel yang terbaca di dalamnya: " + (", ".join(f"`{n!r}`" for n in isi) or "(kosong)"))
-#     if "GEMINI_API_KEY" not in isi:
-#         baris.append("❌ Tidak ada variabel bernama `GEMINI_API_KEY`. Periksa ejaan dan pastikan formatnya `GEMINI_API_KEY=isi_key`.")
-#     elif not (isi["GEMINI_API_KEY"] or "").strip():
-#         baris.append("❌ `GEMINI_API_KEY` ada tetapi nilainya kosong. Tempel key setelah tanda `=`.")
-#     return baris
 
 
 def spek_pengguna() -> dict | None:
@@ -404,7 +372,7 @@ def grafik_top10(top: list[dict], ada_simulasi: bool) -> Figure:
     return fig
 
 # Data katalog + rating
-st.title("Rekomendasi AI & Statistik")
+st.title("Rekomendasi AI")
 
 try:
     data_api = ambil_semua_game()

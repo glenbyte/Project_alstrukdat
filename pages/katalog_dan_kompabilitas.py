@@ -8,7 +8,7 @@ from auth import wajib_login
 from helper_game import ambil_semua_game, catat_riwayat, rata_rating
 from sorting import ALGORITMA, urutkan
 
-st.set_page_config(page_title="Katalog Game & Filter", page_icon="🗂️", layout="wide")
+st.set_page_config(page_title="Katalog Game & Filter", page_icon="", layout="wide")
 user = wajib_login()
 
 PER_HALAMAN = 12
