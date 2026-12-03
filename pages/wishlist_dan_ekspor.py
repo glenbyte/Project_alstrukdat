@@ -11,13 +11,13 @@ wajib_login()
 st.divider()
 st.subheader("Wishlist & Ekspor")
 
-st.set_page_config(page_title="Wishlist & Ekspor", page_icon="⭐", layout="wide")
+st.set_page_config(page_title="Wishlist & Ekspor", layout="wide")
 user = wajib_login()
 
 if "wishlist_f2p" not in st.session_state:
     st.session_state["wishlist_f2p"] = []
 
-st.title("⭐ Wishlist Game Gratis")
+st.title("Wishlist Game Gratis")
 st.caption("Game gratis yang kamu simpan dari halaman detail game")
 
 daftar_wish = st.session_state["wishlist_f2p"]
