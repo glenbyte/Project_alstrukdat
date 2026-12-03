@@ -1,5 +1,4 @@
 import json
-
 import pandas as pd
 import requests
 import streamlit as st
@@ -56,24 +55,24 @@ def ambil_data_freetogame(platform: str | None = None, category: str | None = No
     data = response.json()
     return data if isinstance(data, list) else []
 
-
 def ambil_detail_game_freetogame(game_id: int) -> dict:
     response = requests.get(FREETOGAME_GAME_DETAIL_URL, params={"id": game_id}, timeout=15)
     response.raise_for_status()
     data = response.json()
     return data if isinstance(data, dict) else {}
 
-
 def index_opsi(opsi: list[str], nilai: str) -> int:
     return opsi.index(nilai) if nilai in opsi else 0
 
+def buka_detail(game_id: int) -> None:
+    st.session_state["game_dipilih"] = int(game_id)
+    st.switch_page("pages/detail_game.py")
 
 def batasi(nilai, minimum: int, maksimum: int) -> int:
     try:
         return max(minimum, min(maksimum, int(nilai)))
     except (TypeError, ValueError):
         return minimum
-
 
 st.title("🎮 Free To Play Game Database")
 st.caption("Sumber data: FreeToGame API (https://www.freetogame.com/api-doc)")
@@ -127,7 +126,13 @@ with tab_beranda:
                 with cols[idx % 3]:
                     if row.get("thumbnail"):
                         st.image(row["thumbnail"], use_container_width=True)
-                    st.markdown(f"**{row.get('title', 'Tanpa Judul')}**")
+                    if st.button(
+                        row.get("title", "Tanpa Judul"),
+                        key=f"beranda_{row['id']}",
+                        width="stretch",
+                        help="Klik untuk melihat detail game",
+                    ):
+                        buka_detail(row["id"])
                     st.caption(
                         f"{row.get('genre', '-')} • {row.get('platform', '-')} • "
                         f"Rilis: {row.get('release_date', '-')}"
@@ -149,6 +154,7 @@ with tab_spek:
                 if isinstance(data, dict):
                     # Gabungkan dengan default supaya key yang hilang tidak membuat error
                     st.session_state["spek_pc"] = {**SPEK_DEFAULT, **data}
+                    st.session_state["spek_diisi"] = True
                     st.success("Profil dari file JSON berhasil dimuat.")
                 else:
                     st.error("Format JSON salah.")
@@ -174,6 +180,7 @@ with tab_spek:
                 "vram": vram,
                 "storage": storage,
             }
+            st.session_state["spek_diisi"] = True
             st.success("Spesifikasi berhasil disimpan.")
 
     spek_aktif = st.session_state["spek_pc"]
