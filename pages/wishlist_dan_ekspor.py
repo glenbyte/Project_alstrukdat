@@ -4,10 +4,6 @@ from fpdf import FPDF
 import pandas as pd
 import streamlit as st
 
-<<<<<<< Updated upstream
-st.divider()
-st.subheader("Wishlist & Ekspor")
-=======
 from auth import wajib_login
 
 st.set_page_config(page_title="Wishlist & Ekspor", page_icon="⭐", layout="wide")
@@ -15,7 +11,6 @@ user = wajib_login()
 
 if "wishlist_f2p" not in st.session_state:
     st.session_state["wishlist_f2p"] = []
->>>>>>> Stashed changes
 
 st.title("⭐ Wishlist Game Gratis")
 st.caption("Game gratis yang kamu simpan dari halaman detail game")
