@@ -6,8 +6,6 @@ import streamlit as st
 
 from auth import wajib_login
 
-wajib_login()
-
 st.divider()
 st.subheader("Wishlist & Ekspor")
 
