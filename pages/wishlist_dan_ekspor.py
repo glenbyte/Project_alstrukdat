@@ -11,47 +11,89 @@ wajib_login()
 st.divider()
 st.subheader("Wishlist & Ekspor")
 
-if "wishlist_game" not in st.session_state:
-    st.session_state["wishlist_game"] = [
-        {"judul": "The Elder Scrolls V: Skyrim", "genre": "RPG", "tahun": 2011, "ram": 2, "storage": "6"},
-        {"judul": "League of Legends", "genre": "MOBA", "tahun": 2009, "ram": 8, "storage": "25-30"},
+st.set_page_config(page_title="Wishlist & Ekspor", page_icon="⭐", layout="wide")
+user = wajib_login()
+
+if "wishlist_f2p" not in st.session_state:
+    st.session_state["wishlist_f2p"] = []
+
+st.title("⭐ Wishlist Game Gratis")
+st.caption("Game gratis yang kamu simpan dari halaman detail game")
+
+daftar_wish = st.session_state["wishlist_f2p"]
+ada_data = len(daftar_wish) > 0
+
+df_ekspor = pd.DataFrame(
+    [
+        {
+            "Judul": item.get("judul", "-"),
+            "Genre": item.get("genre", "-"),
+            "Platform": item.get("platform", "-"),
+            "Tanggal Rilis": item.get("tanggal_rilis", "-"),
+            "Status": "Free-to-Play",
+        }
+        for item in daftar_wish
     ]
-
-df_wish = st.data_editor(
-    pd.DataFrame(st.session_state["wishlist_game"]),
-    num_rows="dynamic",
-    use_container_width=True,
 )
-
-df_bersih = df_wish.dropna(how="all").copy()
-if "judul" in df_bersih.columns:
-    df_bersih = df_bersih[df_bersih["judul"].notna() & (df_bersih["judul"].astype(str).str.strip() != "")]
-
-data_bersih = df_bersih.to_dict(orient="records")
-st.session_state["wishlist_game"] = data_bersih
 
 buf_xlsx = io.BytesIO()
 with pd.ExcelWriter(buf_xlsx, engine="openpyxl") as w:
-    df_bersih.to_excel(w, index=False)
+    df_ekspor.to_excel(w, index=False)
 
 pdf = FPDF()
 pdf.add_page()
 pdf.set_font("Helvetica", "B", 13)
-pdf.cell(0, 10, "Daftar Wishlist Game", ln=True)
-pdf.set_font("Helvetica", "B", 10)
-pdf.cell(0, 8, "Judul | Genre | Tahun | RAM | Storage", ln=True)
+pdf.cell(0, 10, "Daftar Wishlist Game Gratis", ln=True)
 pdf.set_font("Helvetica", size=10)
-
-for _, r in df_bersih.iterrows():
-    judul = "-" if pd.isna(r.get("judul")) else str(r.get("judul"))
-    genre = "-" if pd.isna(r.get("genre")) else str(r.get("genre"))
-    tahun = "-" if pd.isna(r.get("tahun")) else str(int(r.get("tahun")))
-    ram = "-" if pd.isna(r.get("ram")) else f"{r.get('ram')}GB"
-    storage = "-" if pd.isna(r.get("storage")) else f"{r.get('storage')}GB"
-    baris = f"{judul} | {genre} | {tahun} | {ram} | {storage}"
+for idx, item in enumerate(daftar_wish, start=1):
+    baris = (
+        f"{idx}. {item.get('judul', '-')} | {item.get('genre', '-')} | "
+        f"{item.get('platform', '-')} | {item.get('tanggal_rilis', '-')} | Free-to-Play"
+    )
     pdf.cell(0, 8, baris.encode("latin-1", errors="replace").decode("latin-1"), ln=True)
 
 c1, c2, c3 = st.columns(3)
-c1.download_button("Excel", buf_xlsx.getvalue(), "wishlist.xlsx", use_container_width=True)
-c2.download_button("PDF", bytes(pdf.output()), "wishlist.pdf", use_container_width=True)
-c3.download_button("JSON", json.dumps(data_bersih, indent=2, ensure_ascii=False), "wishlist.json", use_container_width=True)
+c1.download_button(
+    "Export Excel",
+    buf_xlsx.getvalue(),
+    "wishlist_freetogame.xlsx",
+    disabled=not ada_data,
+    use_container_width=True,
+)
+c2.download_button(
+    "Export PDF",
+    bytes(pdf.output()),
+    "wishlist_freetogame.pdf",
+    disabled=not ada_data,
+    use_container_width=True,
+)
+c3.download_button(
+    "Export JSON",
+    json.dumps(df_ekspor.to_dict(orient="records"), indent=2, ensure_ascii=False),
+    "wishlist_freetogame.json",
+    disabled=not ada_data,
+    use_container_width=True,
+)
+
+st.divider()
+
+if not daftar_wish:
+    st.info("Wishlist masih kosong. Buka game di Katalog atau Beranda lalu klik **Tambah ke Wishlist**.")
+else:
+    for idx, item in enumerate(daftar_wish):
+        ikon_url = item.get("thumbnail")
+        col_ikon, col_teks, col_aksi = st.columns([0.8, 5, 1.2], vertical_alignment="center")
+        with col_ikon:
+            if ikon_url:
+                st.image(ikon_url, width=56)
+            else:
+                st.write("•")
+        with col_teks:
+            st.write(
+                f"{idx + 1}. {item.get('judul', '-')} — {item.get('genre', '-')} — "
+                f"{item.get('platform', '-')} — Rilis: {item.get('tanggal_rilis', '-')} (Free-to-Play)"
+            )
+        with col_aksi:
+            if st.button("Hapus", key=f"hapus_wish_{idx}_{item.get('id')}", use_container_width=True):
+                st.session_state["wishlist_f2p"].pop(idx)
+                st.rerun()
