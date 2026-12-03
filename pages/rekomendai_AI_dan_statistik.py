@@ -1,9 +1,11 @@
+import io
 import json
 import os
 import random
 import re
 from collections import Counter
 from datetime import date
+from pathlib import Path
 
 import requests
 import streamlit as st
@@ -14,12 +16,42 @@ from auth import wajib_login
 from helper_game import ambil_semua_game, rata_rating
 from sorting import urutkan
 
-try:  # membaca file .env (GEMINI_API_KEY=...) jika ada
-    from dotenv import load_dotenv
+try:
+    from dotenv import dotenv_values, find_dotenv
+except ImportError:  # python-dotenv belum terpasang
+    dotenv_values = find_dotenv = None
 
-    load_dotenv()
-except ImportError:
-    pass
+JALUR_ENV = ""
+ENCODING_ENV = ""
+
+
+def baca_env(jalur: str) -> tuple[dict, str]:
+    """Membaca file .env dan mengenali encoding-nya.
+
+    File .env di Windows sering tersimpan sebagai UTF-8 dengan BOM atau UTF-16
+    (misalnya dibuat lewat Notepad atau perintah `echo ... > .env` di PowerShell).
+    Format seperti itu membuat python-dotenv biasa gagal membaca nama variabelnya.
+    """
+    mentah = Path(jalur).read_bytes()
+    if mentah.startswith((b"\xff\xfe", b"\xfe\xff")):
+        enc, nama = "utf-16", "UTF-16"
+    elif mentah.startswith(b"\xef\xbb\xbf"):
+        enc, nama = "utf-8-sig", "UTF-8 dengan BOM"
+    else:
+        enc, nama = "utf-8", "UTF-8"
+    return dotenv_values(stream=io.StringIO(mentah.decode(enc, errors="replace"))), nama
+
+
+if find_dotenv is not None:
+    JALUR_ENV = find_dotenv() or find_dotenv(usecwd=True)
+    if JALUR_ENV:
+        try:
+            nilai_env, ENCODING_ENV = baca_env(JALUR_ENV)
+            for nama_var, isi_var in nilai_env.items():
+                if isi_var and isi_var.strip():
+                    os.environ[nama_var] = isi_var.strip()
+        except OSError:
+            pass
 
 st.set_page_config(page_title="Rekomendasi AI & Statistik", page_icon="📊", layout="wide")
 user = wajib_login()
@@ -45,6 +77,7 @@ SPEK_DEFAULT = {
 WARNA = {"biru": "#4C78A8", "oranye": "#F58518", "hijau": "#54A24B", "merah": "#E45756"}
 IKON_BEBAN = {"Ringan": "🟢 Ringan", "Sedang": "🟡 Sedang", "Berat": "🔴 Berat"}
 
+
 class GeminiError(Exception):
     pass
 
@@ -52,6 +85,7 @@ class GeminiError(Exception):
 def buka_detail(game_id: int) -> None:
     st.session_state["game_dipilih"] = int(game_id)
     st.switch_page(HALAMAN_DETAIL)
+
 
 def teks_rating(g: dict) -> str:
     if g["rating"] <= 0:
@@ -92,6 +126,7 @@ def kartu_game(g: dict, prefix: str, catatan: str | None = None, beban: str | No
         if catatan:
             st.write("💬 " + catatan.replace("$", "\\$"))  # \$ supaya tidak dibaca sebagai rumus
 
+
 def grid_kartu(daftar: list[dict], prefix: str, kolom: int, tambahan: dict | None = None) -> None:
     tambahan = tambahan or {}
     for awal in range(0, len(daftar), kolom):
@@ -110,6 +145,31 @@ def ambil_api_key() -> str | None:
         except Exception:
             kunci = None
     return kunci.strip() if kunci else None
+
+
+def diagnosa_env() -> list[str]:
+    if dotenv_values is None:
+        return ["❌ Paket `python-dotenv` belum terpasang. Jalankan `uv sync`."]
+    if not JALUR_ENV:
+        return [
+            "❌ File `.env` tidak ditemukan. Pastikan namanya persis `.env` (bukan `.env.txt`) "
+            "dan letaknya di folder utama proyek (sejajar `main.py`)."
+        ]
+    baris = [f"✅ File `.env` ditemukan di: `{JALUR_ENV}`"]
+    try:
+        isi, encoding = baca_env(JALUR_ENV)
+    except OSError as exc:
+        return baris + [f"❌ File `.env` tidak bisa dibaca: {exc}"]
+    baris.append(f"Encoding file: **{encoding}**")
+    if encoding != "UTF-8":
+        baris.append("⚠️ Sebaiknya simpan ulang sebagai UTF-8 (di VS Code: klik tulisan encoding di pojok kanan bawah → Save with Encoding → UTF-8).")
+    baris.append("Nama variabel yang terbaca di dalamnya: " + (", ".join(f"`{n!r}`" for n in isi) or "(kosong)"))
+    if "GEMINI_API_KEY" not in isi:
+        baris.append("❌ Tidak ada variabel bernama `GEMINI_API_KEY`. Periksa ejaan dan pastikan formatnya `GEMINI_API_KEY=isi_key`.")
+    elif not (isi["GEMINI_API_KEY"] or "").strip():
+        baris.append("❌ `GEMINI_API_KEY` ada tetapi nilainya kosong. Tempel key setelah tanda `=`.")
+    return baris
+
 
 def spek_pengguna() -> dict | None:
     spek = st.session_state.get("spek_pc")
@@ -230,16 +290,16 @@ def buat_rekomendasi(games: list[dict], spek: dict | None, dikecualikan: set) ->
     pilihan, tema, sumber, catatan = [], "", "acak", ""
 
     kunci = ambil_api_key()
-    if not kunci:
-        catatan = "API key Gemini belum diatur, jadi yang tampil adalah pilihan acak biasa (lihat petunjuk di bawah)."
-    else:
-        try:
-            tema, pilihan = tanya_gemini(kandidat, spek, kunci)
-            sumber = "gemini"
-        except (GeminiError, requests.RequestException) as exc:
-            catatan = f"Gemini tidak bisa dipakai saat ini ({exc}). Yang tampil adalah pilihan acak biasa."
+    # if not kunci:
+    #     catatan = "API key Gemini belum diatur, jadi yang tampil adalah pilihan acak biasa (lihat petunjuk di bawah)."
+    # else:
+    #     try:
+    #         tema, pilihan = tanya_gemini(kandidat, spek, kunci)
+    #         sumber = "gemini"
+    #     except (GeminiError, requests.RequestException) as exc:
+    #         catatan = f"Gemini tidak bisa dipakai saat ini ({exc}). Yang tampil adalah pilihan acak biasa."
 
-    # Lengkapi sampai JUMLAH_REKOMENDASI jika Gemini memberi lebih sedikit
+    # Lengkapi sampai JUMLAH_REKOMENDASI jika Gemini memberi lebih sedikit (atau gagal)
     terpakai = {p["id"] for p in pilihan}
     sisa = [g for g in kandidat if g["id"] not in terpakai]
     random.shuffle(sisa)
@@ -252,6 +312,7 @@ def buat_rekomendasi(games: list[dict], spek: dict | None, dikecualikan: set) ->
         "tanggal": date.today().isoformat(),
         "mode": "spek" if spek else "acak",
         "sig": tuple(sorted(spek.items(), key=lambda kv: kv[0])) if spek else None,
+        "punya_kunci": bool(kunci),
         "sumber": sumber,
         "tema": tema,
         "catatan": catatan,
@@ -330,6 +391,7 @@ def grafik_tahun(games: list[dict]) -> Figure | None:
     fig.tight_layout()
     return fig
 
+
 def grafik_top10(top: list[dict], ada_simulasi: bool) -> Figure:
     judul = [potong(g.get("title", "-")) for g in top]
     nilai = [g["rating"] for g in top]
@@ -340,7 +402,7 @@ def grafik_top10(top: list[dict], ada_simulasi: bool) -> Figure:
     batang = ax.barh(posisi, nilai, color=WARNA["merah"])
     ax.set_yticks(posisi)
     ax.set_yticklabels(judul, fontsize=8)
-    ax.invert_yaxis()
+    ax.invert_yaxis()  # peringkat 1 di paling atas
     ax.bar_label(batang, fmt="%.1f", padding=3, fontsize=8)
     ax.set_xlim(0, 5.6)
     ax.set_title("Top 10 Game Rating Tertinggi" + (" (data simulasi)" if ada_simulasi else ""), fontweight="bold")
@@ -352,7 +414,7 @@ def grafik_top10(top: list[dict], ada_simulasi: bool) -> Figure:
     return fig
 
 # Data katalog + rating
-st.title("📊 Rekomendasi AI & Statistik")
+st.title("Rekomendasi AI & Statistik")
 
 try:
     data_api = ambil_semua_game()
@@ -389,7 +451,7 @@ spek = spek_pengguna()
 
 kepala_kiri, kepala_kanan = st.columns([4, 1])
 with kepala_kiri:
-    st.header("🤖 Rekomendasi Hari Ini")
+    st.header("Rekomendasi Hari Ini")
     if spek:
         st.caption(
             f"Berdasarkan spesifikasi **{spek['nama']}**: {spek['os']} • {spek['cpu']} • "
@@ -398,10 +460,10 @@ with kepala_kiri:
     else:
         st.caption("Kamu belum mengisi spesifikasi PC, jadi rekomendasi dipilih secara acak.")
 with kepala_kanan:
-    baru = st.button("🔄 Rekomendasi Baru", width="stretch")
+    baru = st.button("🔄Rekomendasi Baru", width="stretch")
 
 if not spek:
-    if st.button("🖥️ Isi Spesifikasi PC"):
+    if st.button("Isi Spesifikasi PC"):
         st.switch_page(HALAMAN_BERANDA)
 
 if baru:
@@ -409,7 +471,12 @@ if baru:
 
 state = st.session_state.get("rek_state")
 sig_sekarang = tuple(sorted(spek.items(), key=lambda kv: kv[0])) if spek else None
-if state is None or state["tanggal"] != date.today().isoformat() or state["sig"] != sig_sekarang:
+if (
+    state is None
+    or state["tanggal"] != date.today().isoformat()
+    or state["sig"] != sig_sekarang
+    or state.get("punya_kunci") != bool(ambil_api_key())  # key baru ditambahkan/dihapus -> perbarui
+):
     with st.spinner("Gemini sedang memilihkan game untukmu..."):
         state = buat_rekomendasi(games, spek, set(st.session_state.get("rek_riwayat", [])))
     st.session_state["rek_state"] = state
@@ -420,19 +487,22 @@ if state is None or state["tanggal"] != date.today().isoformat() or state["sig"]
 if state["sumber"] == "gemini":
     st.success(f"✨ **{state['tema']}** — dipilihkan oleh Gemini ({date.today().strftime('%d/%m/%Y')})")
 else:
-    st.info(f"🎲 **{state['tema']}**")
+    st.info(f"**{state['tema']}**")
 if state["catatan"]:
     st.warning(state["catatan"])
 
-if not ambil_api_key():
-    with st.expander("Cara mengaktifkan Gemini"):
-        st.markdown(
-            "1. Buat file bernama `.env` di folder utama proyek (sejajar `main.py`).\n"
-            "2. Isi dengan satu baris: `GEMINI_API_KEY=isi_api_key_kamu`\n"
-            "3. Jalankan ulang aplikasi.\n\n"
-            "File `.env` sudah masuk `.gitignore`, jadi tidak ikut ter-commit. "
-            "**Jangan menulis API key langsung di kode atau membagikannya ke orang lain.**"
-        )
+# if not ambil_api_key():
+#     with st.expander("Cara mengaktifkan Gemini"):
+#         st.markdown(
+#             "1. Buat file bernama `.env` di folder utama proyek (sejajar `main.py`).\n"
+#             "2. Isi dengan satu baris: `GEMINI_API_KEY=isi_api_key_kamu`\n"
+#             "3. Jalankan ulang aplikasi.\n\n"
+#             "File `.env` sudah masuk `.gitignore`, jadi tidak ikut ter-commit. "
+#             "**Jangan menulis API key langsung di kode atau membagikannya ke orang lain.**"
+#         )
+#         st.markdown("**🔎 Hasil pengecekan otomatis:**")
+#         for baris in diagnosa_env():
+#             st.markdown(baris)
 
 rekomendasi = [peta_game[p["id"]] for p in state["pilihan"] if p["id"] in peta_game]
 tambahan = {p["id"]: {"alasan": p["alasan"], "beban": p["beban"]} for p in state["pilihan"]}
@@ -447,7 +517,7 @@ if state["sumber"] == "gemini" and spek:
 st.divider()
 
 # 2) Statistik (4 grafik Matplotlib)
-st.header("📈 Statistik Katalog")
+st.header("Statistik Katalog")
 
 ada_simulasi = any(g["simulasi"] for g in games)
 ber_rating = [g for g in games if g["rating"] > 0]
@@ -488,7 +558,7 @@ st.divider()
 # 3) Jelajahi game acak
 acak_kiri, acak_kanan = st.columns([4, 1])
 with acak_kiri:
-    st.header("🎲 Jelajahi Game Acak")
+    st.header("Jelajahi Game Acak")
     st.caption("Klik judul game untuk membuka halaman detailnya.")
 with acak_kanan:
     acak_ulang = st.button("🔀 Acak Ulang", width="stretch")
