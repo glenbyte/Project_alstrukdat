@@ -18,7 +18,7 @@ from sorting import urutkan
 
 try:
     from dotenv import dotenv_values, find_dotenv
-except ImportError:  # python-dotenv belum terpasang
+except ImportError:
     dotenv_values = find_dotenv = None
 
 JALUR_ENV = ""
@@ -48,11 +48,10 @@ if find_dotenv is not None:
 st.set_page_config(page_title="Rekomendasi AI", page_icon="", layout="wide")
 user = wajib_login()
 
-# Konstanta
 GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent"
 JUMLAH_REKOMENDASI = 6
 JUMLAH_ACAK = 8
-JUMLAH_KANDIDAT = 60  # jumlah game yang ditawarkan ke Gemini untuk dipilih
+JUMLAH_KANDIDAT = 60
 HALAMAN_DETAIL = "pages/detail_game.py"
 HALAMAN_BERANDA = "pages/beranda.py"
 
@@ -71,11 +70,9 @@ IKON_BEBAN = {"Ringan": "🟢 Ringan", "Sedang": "🟡 Sedang", "Berat": "🔴 B
 class GeminiError(Exception):
     pass
 
-# Fungsi bantu umum
 def buka_detail(game_id: int) -> None:
     st.session_state["game_dipilih"] = int(game_id)
     st.switch_page(HALAMAN_DETAIL)
-
 
 def teks_rating(g: dict) -> str:
     if g["rating"] <= 0:
