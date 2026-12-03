@@ -56,7 +56,6 @@ JUMLAH_KANDIDAT = 60  # jumlah game yang ditawarkan ke Gemini untuk dipilih
 HALAMAN_DETAIL = "pages/detail_game.py"
 HALAMAN_BERANDA = "pages/beranda.py"
 
-# Sama dengan SPEK_DEFAULT di beranda.py: dipakai untuk mendeteksi apakah user sudah mengisi spek
 SPEK_DEFAULT = {
     "nama": "Laptop Saya",
     "os": "Windows 10 / 11",
@@ -68,7 +67,6 @@ SPEK_DEFAULT = {
 
 WARNA = {"biru": "#4C78A8", "oranye": "#F58518", "hijau": "#54A24B", "merah": "#E45756"}
 IKON_BEBAN = {"Ringan": "🟢 Ringan", "Sedang": "🟡 Sedang", "Berat": "🔴 Berat"}
-
 
 class GeminiError(Exception):
     pass
