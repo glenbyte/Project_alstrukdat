@@ -1,5 +1,4 @@
 import json
-
 import pandas as pd
 import requests
 import streamlit as st
@@ -10,12 +9,9 @@ FREETOGAME_GAMES_URL = "https://www.freetogame.com/api/games"
 FREETOGAME_GAME_DETAIL_URL = "https://www.freetogame.com/api/game"
 
 st.set_page_config(
-    page_title="Free To Play Game Database",
-    page_icon="🎮",
-    layout="wide",
+    page_title="NoPayPlay",
+    layout="wide"
 )
-
-# Wajib login dulu: jika belum login, hanya form Login/Register yang tampil
 wajib_login()
 
 OPSI_OS = ["Windows 10 / 11", "Windows 7 / 8", "Linux", "macOS"]
@@ -38,16 +34,14 @@ SPEK_DEFAULT = {
 # Inisialisasi session_state
 if "spek_pc" not in st.session_state:
     st.session_state["spek_pc"] = dict(SPEK_DEFAULT)
-# None = belum login (harus sama dengan yang dipakai pages/test.py)
 if "user_aktif" not in st.session_state:
     st.session_state["user_aktif"] = None
 if "last_genre" not in st.session_state:
     st.session_state["last_genre"] = "Shooter"
 
-
+# Fungsi bantu
 @st.cache_data(ttl=300, show_spinner="Mengambil data dari FreeToGame API...")
 def ambil_data_freetogame(platform: str | None = None, category: str | None = None) -> list[dict]:
-    """Mengambil daftar game dari FreeToGame Public API (GET /api/games)."""
     params = {}
     if platform and platform != "All":
         params["platform"] = platform.lower()
@@ -59,43 +53,34 @@ def ambil_data_freetogame(platform: str | None = None, category: str | None = No
     data = response.json()
     return data if isinstance(data, list) else []
 
-
 def ambil_detail_game_freetogame(game_id: int) -> dict:
-    """Mengambil detail satu game dari FreeToGame API (GET /api/game?id=...)."""
     response = requests.get(FREETOGAME_GAME_DETAIL_URL, params={"id": game_id}, timeout=15)
     response.raise_for_status()
     data = response.json()
     return data if isinstance(data, dict) else {}
 
-
 def index_opsi(opsi: list[str], nilai: str) -> int:
-    """Index nilai di dalam daftar opsi; 0 jika tidak ditemukan."""
     return opsi.index(nilai) if nilai in opsi else 0
 
+def buka_detail(game_id: int) -> None:
+    st.session_state["game_dipilih"] = int(game_id)
+    st.switch_page("pages/detail_game.py")
 
 def batasi(nilai, minimum: int, maksimum: int) -> int:
-    """Memastikan nilai berada di dalam rentang widget agar tidak error."""
     try:
         return max(minimum, min(maksimum, int(nilai)))
     except (TypeError, ValueError):
         return minimum
 
+st.title("NoPayPlay")
+st.caption("Gerbang Utamamu Menuju Semesta Game Free To Play")
 
-col_judul, col_flag = st.columns([5, 1.3], vertical_alignment="center")
-with col_judul:
-    st.title("🎮 Free To Play Game Database")
-    st.caption("Sumber data: FreeToGame API (https://www.freetogame.com/api-doc)")
-with col_flag:
-    if st.button("🚩 Wishlist", key="flag_ke_wishlist", use_container_width=True):
-        st.switch_page("pages/wishlist_dan_ekspor.py")
-
-tab_beranda, tab_spek = st.tabs(["🏠 Beranda", "🖥️ Spesifikasi PC"])
+tab_beranda, tab_spek = st.tabs(["Beranda", "Spesifikasi PC"])
 
 with tab_beranda:
     user = st.session_state["user_aktif"]
     st.info(
         f"Selamat datang, **{user}** | "
-        f"Perangkat: **{st.session_state['spek_pc']['nama']}**. "
         "Gunakan menu halaman di sidebar kiri untuk membuka halaman lainnya."
     )
 
@@ -118,8 +103,6 @@ with tab_beranda:
         col3.metric("Platform Tersedia", "-")
 
     st.divider()
-
-    # Game serupa berdasarkan genre terakhir dicari
     genre_pilihan = st.selectbox(
         "Genre game yang ingin dilihat:",
         options=OPSI_GENRE,
@@ -128,7 +111,7 @@ with tab_beranda:
     st.session_state["last_genre"] = genre_pilihan
     col4.metric("Genre Terakhir Dicari", genre_pilihan)
 
-    st.subheader(f"Game Serupa — Genre: {genre_pilihan}")
+    st.subheader(f"Game Serupa - Genre: {genre_pilihan}")
 
     if not df_games.empty and "genre" in df_games.columns:
         serupa = df_games[df_games["genre"].astype(str).str.lower() == genre_pilihan.lower()].head(6)
@@ -140,7 +123,13 @@ with tab_beranda:
                 with cols[idx % 3]:
                     if row.get("thumbnail"):
                         st.image(row["thumbnail"], use_container_width=True)
-                    st.markdown(f"**{row.get('title', 'Tanpa Judul')}**")
+                    if st.button(
+                        row.get("title", "Tanpa Judul"),
+                        key=f"beranda_{row['id']}",
+                        width="stretch",
+                        help="Klik untuk melihat detail game",
+                    ):
+                        buka_detail(row["id"])
                     st.caption(
                         f"{row.get('genre', '-')} • {row.get('platform', '-')} • "
                         f"Rilis: {row.get('release_date', '-')}"
@@ -160,10 +149,12 @@ with tab_spek:
                 st.error("File bukan JSON yang valid.")
             else:
                 if isinstance(data, dict):
+                    # Gabungkan dengan default supaya key yang hilang tidak membuat error
                     st.session_state["spek_pc"] = {**SPEK_DEFAULT, **data}
+                    st.session_state["spek_diisi"] = True
                     st.success("Profil dari file JSON berhasil dimuat.")
                 else:
-                    st.error("Format JSON salah: isi file harus berupa objek (key-value).")
+                    st.error("Format JSON salah.")
 
     spek = st.session_state["spek_pc"]
 
@@ -186,6 +177,7 @@ with tab_spek:
                 "vram": vram,
                 "storage": storage,
             }
+            st.session_state["spek_diisi"] = True
             st.success("Spesifikasi berhasil disimpan.")
 
     spek_aktif = st.session_state["spek_pc"]

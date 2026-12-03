@@ -6,6 +6,11 @@ import streamlit as st
 
 from auth import wajib_login
 
+wajib_login()
+
+st.divider()
+st.subheader("Wishlist & Ekspor")
+
 st.set_page_config(page_title="Wishlist & Ekspor", page_icon="⭐", layout="wide")
 user = wajib_login()
 
