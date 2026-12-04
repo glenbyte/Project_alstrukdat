@@ -1,6 +1,5 @@
 import time
 
-# Pembanding
 def lebih_dulu(a, b, menaik: bool, hitung: dict) -> bool:
     hitung["n"] += 1
     return a < b if menaik else a > b
@@ -58,8 +57,6 @@ def _partisi(arr: list, rendah: int, tinggi: int, menaik: bool, hitung: dict) ->
     arr[batas], arr[tinggi] = arr[tinggi], arr[batas]
     return batas
 
-
-# Fungsi bantu untuk dipakai halaman katalog
 ALGORITMA = {
     "Merge Sort": merge_sort,
     "Quick Sort": quick_sort,
@@ -80,7 +77,6 @@ INFO_ALGORITMA = {
     },
 }
 
-
 def buat_kunci(game: dict, field: str) -> tuple:
     nilai = game.get(field)
     if field == "rating":
@@ -88,7 +84,6 @@ def buat_kunci(game: dict, field: str) -> tuple:
     else:
         utama = str(nilai or "").lower()
     return (utama, str(game.get("title", "")).lower(), game.get("id", 0))
-
 
 def urutkan(games: list[dict], field: str, algoritma: str, menaik: bool = True):
     pasangan = [(buat_kunci(g, field), g) for g in games]
@@ -99,7 +94,6 @@ def urutkan(games: list[dict], field: str, algoritma: str, menaik: bool = True):
     waktu_ms = (time.perf_counter() - mulai) * 1000
 
     return [g for _, g in terurut], waktu_ms, hitung["n"]
-
 
 def bandingkan(games: list[dict], field: str, menaik: bool = True):
     baris, hasil_urut = [], []

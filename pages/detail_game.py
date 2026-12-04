@@ -1,5 +1,6 @@
 import requests
 import streamlit as st
+from database import ada_di_wishlist, hapus_rating, hapus_wishlist, tambah_wishlist
 
 from auth import wajib_login
 from helper_game import ambil_detail_game, beri_rating, rata_rating, rating_milik
@@ -20,40 +21,18 @@ LABEL_SYARAT = {
 if "wishlist_f2p" not in st.session_state:
     st.session_state["wishlist_f2p"] = []
 
-
 def _ada_di_wishlist(gid: int) -> bool:
-    return any(item.get("id") == gid for item in st.session_state["wishlist_f2p"])
-
+    return ada_di_wishlist(user, gid)
 
 def _toggle_wishlist(game_data: dict, rata_val: float) -> None:
     gid = game_data.get("id")
-    daftar = st.session_state["wishlist_f2p"]
-    for i, item in enumerate(daftar):
-        if item.get("id") == gid:
-            daftar.pop(i)
-            return
-    daftar.append(
-        {
-            "id": gid,
-            "judul": game_data.get("title", "-"),
-            "genre": game_data.get("genre", "-"),
-            "platform": game_data.get("platform", "-"),
-            "tanggal_rilis": game_data.get("release_date", "-"),
-            "thumbnail": game_data.get("thumbnail", ""),
-            "status": "Free-to-Play",
-            "rating": rata_val,
-        }
-    )
-
+    if ada_di_wishlist(user, gid):
+        hapus_wishlist(user, gid)
+    else:
+        tambah_wishlist(user, game_data)
 
 def _hapus_rating_pengguna(gid: int, nama_user: str) -> None:
-    semua = st.session_state.get("rating_game", {})
-    data_game = semua.get(str(gid))
-    if isinstance(data_game, dict) and nama_user in data_game:
-        del data_game[nama_user]
-        if not data_game:
-            del semua[str(gid)]
-
+    hapus_rating(nama_user, gid)
 
 # Game yang dipilih dari katalog
 game_id = st.session_state.get("game_dipilih")

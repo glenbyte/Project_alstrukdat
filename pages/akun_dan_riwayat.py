@@ -1,15 +1,14 @@
 import pandas as pd
 import streamlit as st
-
+from database import cari_akun
 from auth import wajib_login
 
-st.set_page_config(page_title="Akun Kamu", page_icon="", layout="wide")
+st.set_page_config(page_title="Akun Kamu", layout="wide")
 
 user = wajib_login()
 
 OPSI_GENRE = ["Shooter", "MMORPG", "MOBA", "Strategy", "RPG", "Sports", "Racing", "Fighting"]
 
-# Data riwayat pencarian sementara
 if "riwayat_pencarian" not in st.session_state:
     st.session_state["riwayat_pencarian"] = [
         {"Nama Akun": "neo_demo", "Nama Game": "Valorant", "Genre": "Shooter"},
@@ -18,10 +17,11 @@ if "riwayat_pencarian" not in st.session_state:
 
 st.title("Akun Kamu")
 
-data_akun = st.session_state["akun_pengguna"].get(user, {})
-col_a, col_b = st.columns(2)
-col_a.metric("Nama Akun", user)
-col_b.metric("Tanggal Lahir", data_akun.get("tanggal_lahir", "-"))
+data_akun = cari_akun(user) or {}
+col_a, col_b, col_c = st.columns(3)
+col_a.metric("Username", user)
+col_b.metric("Your Name", data_akun.get("nama_asli") or "-")
+col_c.metric("Tanggal Lahir", data_akun.get("tanggal_lahir", "-"))
 
 st.divider()
 
@@ -38,24 +38,3 @@ else:
         use_container_width=True,
         hide_index=True,
     )
-
-st.divider()
-st.markdown("**Tambah Riwayat Pencarian**")
-with st.form("form_tambah_riwayat"):
-    col1, col2 = st.columns(2)
-    nama_game_cari = col1.text_input("Nama Game yang Dicari", placeholder="Contoh: Overwatch 2")
-    genre_cari = col2.selectbox("Genre Game", OPSI_GENRE)
-    tambah_riwayat = st.form_submit_button("Simpan ke Riwayat")
-
-    if tambah_riwayat:
-        if not nama_game_cari.strip():
-            st.warning("Masukkan nama game terlebih dahulu.")
-        else:
-            st.session_state["riwayat_pencarian"].append(
-                {
-                    "Nama Akun": user,
-                    "Nama Game": nama_game_cari.strip(),
-                    "Genre": genre_cari,
-                }
-            )
-            st.rerun()

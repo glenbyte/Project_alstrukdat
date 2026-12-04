@@ -144,10 +144,9 @@ def spek_pengguna() -> dict | None:
 def pilih_kandidat(games: list[dict], spek: dict | None, dikecualikan: set) -> list[dict]:
     pool = games
     if spek and not str(spek.get("os", "")).lower().startswith("windows"):
-        # Linux/macOS: hanya game browser yang pasti bisa dijalankan
         pool = [g for g in pool if "browser" in str(g.get("platform", "")).lower()]
     segar = [g for g in pool if g["id"] not in dikecualikan]
-    if len(segar) >= JUMLAH_KANDIDAT // 2:  # hindari mengulang rekomendasi sebelumnya
+    if len(segar) >= JUMLAH_KANDIDAT // 2:
         pool = segar
     return random.sample(pool, min(len(pool), JUMLAH_KANDIDAT))
 
@@ -319,7 +318,7 @@ def grafik_tahun(games: list[dict]) -> Figure | None:
     )
     if not hitung:
         return None
-    tahun = list(range(min(hitung), max(hitung) + 1))  # tahun tanpa rilis dihitung 0
+    tahun = list(range(min(hitung), max(hitung) + 1))
     jumlah = [hitung.get(t, 0) for t in tahun]
 
     fig = Figure(figsize=(7, 4.4))
@@ -366,7 +365,6 @@ def grafik_top10(top: list[dict], ada_simulasi: bool) -> Figure:
     fig.tight_layout()
     return fig
 
-# Data katalog + rating
 st.title("Rekomendasi AI")
 
 try:
@@ -399,7 +397,6 @@ for g in data_api:
     games.append({**g, "rating": nilai, "jumlah_rating": jumlah, "simulasi": simulasi})
 peta_game = {g["id"]: g for g in games}
 
-# 1) Rekomendasi Gemini
 spek = spek_pengguna()
 
 kepala_kiri, kepala_kanan = st.columns([4, 1])
@@ -413,7 +410,7 @@ with kepala_kiri:
     else:
         st.caption("Kamu belum mengisi spesifikasi PC, jadi rekomendasi dipilih secara acak.")
 with kepala_kanan:
-    baru = st.button("Rekomendasi Baru", width="stretch")
+    baru = st.button("Refresh Rekomendasi", width="stretch")
 
 if not spek:
     if st.button("Isi Spesifikasi PC"):
@@ -438,7 +435,7 @@ if (
     del riwayat[:-24]
 
 if state["sumber"] == "gemini":
-    st.success(f"✨ **{state['tema']}** — dipilihkan oleh Gemini ({date.today().strftime('%d/%m/%Y')})")
+    st.success(f"✨ **{state['tema']}** - dipilihkan oleh Gemini ({date.today().strftime('%d/%m/%Y')})")
 else:
     st.info(f"**{state['tema']}**")
 if state["catatan"]:
@@ -467,11 +464,9 @@ if ada_simulasi:
 baris1_kiri, baris1_kanan = st.columns(2)
 with baris1_kiri:
     st.pyplot(grafik_genre(games))
-    st.caption("Genre dengan batang tertinggi adalah genre yang paling banyak tersedia di katalog.")
 with baris1_kanan:
     if ber_rating:
         st.pyplot(grafik_histogram([g["rating"] for g in ber_rating], ada_simulasi))
-        st.caption("Menunjukkan penilaian game cenderung menumpuk di rentang rating berapa.")
     else:
         st.info("Histogram rating belum bisa ditampilkan: belum ada game yang dirating. "
                 "Beri rating di halaman detail game atau aktifkan rating simulasi di sidebar.")
@@ -481,27 +476,22 @@ with baris2_kiri:
     fig_tahun = grafik_tahun(games)
     if fig_tahun:
         st.pyplot(fig_tahun)
-        st.caption("Perkembangan jumlah game di katalog dari tahun ke tahun berdasarkan tanggal rilis.")
     else:
         st.info("Data tahun rilis tidak tersedia.")
 with baris2_kanan:
     if ber_rating:
-        # Pengurutan memakai Merge Sort buatan sendiri (sorting.py), terbesar lebih dulu
         terurut, _, _ = urutkan(ber_rating, "rating", "Merge Sort", menaik=False)
         st.pyplot(grafik_top10(terurut[:10], ada_simulasi))
-        st.caption("10 game dengan rating tertinggi, diurutkan dengan Merge Sort dari `sorting.py`.")
     else:
         st.info("Top 10 rating belum bisa ditampilkan karena belum ada game yang dirating.")
 
 st.divider()
 
-# 3) Jelajahi game acak
 acak_kiri, acak_kanan = st.columns([4, 1])
 with acak_kiri:
-    st.header("Jelajahi Game Acak")
-    st.caption("Klik judul game untuk membuka halaman detailnya.")
+    st.header("Lihat Juga Game Lainnya")
 with acak_kanan:
-    acak_ulang = st.button("Acak Ulang", width="stretch")
+    acak_ulang = st.button("Refresh", width="stretch")
 
 if acak_ulang or "acak_ids" not in st.session_state:
     st.session_state["acak_ids"] = [g["id"] for g in random.sample(games, min(JUMLAH_ACAK, len(games)))]

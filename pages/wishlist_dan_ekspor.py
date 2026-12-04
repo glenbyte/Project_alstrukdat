@@ -3,22 +3,16 @@ import json
 from fpdf import FPDF
 import pandas as pd
 import streamlit as st
-
+from database import ambil_wishlist, hapus_wishlist
 from auth import wajib_login
-
-st.divider()
-st.subheader("Wishlist & Ekspor")
 
 st.set_page_config(page_title="Wishlist & Ekspor", layout="wide")
 user = wajib_login()
 
-if "wishlist_f2p" not in st.session_state:
-    st.session_state["wishlist_f2p"] = []
-
 st.title("Wishlist Game Gratis")
 st.caption("Game gratis yang kamu simpan dari halaman detail game")
 
-daftar_wish = st.session_state["wishlist_f2p"]
+daftar_wish = ambil_wishlist(user)
 ada_data = len(daftar_wish) > 0
 
 df_ekspor = pd.DataFrame(
@@ -88,10 +82,10 @@ else:
                 st.write("•")
         with col_teks:
             st.write(
-                f"{idx + 1}. {item.get('judul', '-')} — {item.get('genre', '-')} — "
-                f"{item.get('platform', '-')} — Rilis: {item.get('tanggal_rilis', '-')} (Free-to-Play)"
+                f"{idx + 1}. {item.get('judul', '-')} - {item.get('genre', '-')} - "
+                f"{item.get('platform', '-')} - Rilis: {item.get('tanggal_rilis', '-')}"
             )
         with col_aksi:
             if st.button("Hapus", key=f"hapus_wish_{idx}_{item.get('id')}", use_container_width=True):
-                st.session_state["wishlist_f2p"].pop(idx)
+                hapus_wishlist(user, item["id"])
                 st.rerun()

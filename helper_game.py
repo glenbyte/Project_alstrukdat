@@ -1,5 +1,6 @@
 import requests
 import streamlit as st
+from database import ambil_rating_milik, hitung_rata_rating, simpan_rating
 
 API_GAMES = "https://www.freetogame.com/api/games"
 API_GAME_DETAIL = "https://www.freetogame.com/api/game"
@@ -20,19 +21,15 @@ def ambil_detail_game(game_id: int) -> dict:
     return data if isinstance(data, dict) else {}
 
 def rata_rating(game_id: int) -> tuple[float, int]:
-    nilai = st.session_state.get("rating_game", {}).get(str(game_id), {})
-    if not nilai:
-        return 0.0, 0
-    return round(sum(nilai.values()) / len(nilai), 1), len(nilai)
+    return hitung_rata_rating(game_id)  
 
 
 def rating_milik(game_id: int, user: str) -> int | None:
-    return st.session_state.get("rating_game", {}).get(str(game_id), {}).get(user)
+    return ambil_rating_milik(user, game_id)  
 
 
 def beri_rating(game_id: int, user: str, nilai: int) -> None:
-    semua = st.session_state.setdefault("rating_game", {})
-    semua.setdefault(str(game_id), {})[user] = nilai
+    simpan_rating(user, game_id, nilai)  
 
 def catat_riwayat(user: str, kata_kunci: str, genre: str) -> None:
     riwayat = st.session_state.setdefault("riwayat_pencarian", [])
