@@ -1,3 +1,4 @@
+from datetime import date
 import re
 import streamlit as st
 
@@ -57,7 +58,11 @@ def _tampilkan_halaman_auth() -> None:
         with tab_register:
             with st.form("form_register"):
                 username_reg = st.text_input("Nama Akun Unik")
-                tgl_lahir = st.date_input("Tanggal Ulang Tahun")
+                tgl_lahir = st.date_input(
+                    "Tanggal Ulang Tahun",
+                    min_value=date(1950, 1, 1),
+                    max_value=date.today(),
+                )
                 pass_reg = st.text_input("Password (min. 8 karakter, 1 angka, 1 simbol)", type="password")
                 pass_konf = st.text_input("Konfirmasi Password", type="password")
                 submit_reg = st.form_submit_button("Daftar", use_container_width=True)
