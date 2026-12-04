@@ -17,6 +17,44 @@ LABEL_SYARAT = {
     "storage": "Penyimpanan",
 }
 
+if "wishlist_f2p" not in st.session_state:
+    st.session_state["wishlist_f2p"] = []
+
+
+def _ada_di_wishlist(gid: int) -> bool:
+    return any(item.get("id") == gid for item in st.session_state["wishlist_f2p"])
+
+
+def _toggle_wishlist(game_data: dict, rata_val: float) -> None:
+    gid = game_data.get("id")
+    daftar = st.session_state["wishlist_f2p"]
+    for i, item in enumerate(daftar):
+        if item.get("id") == gid:
+            daftar.pop(i)
+            return
+    daftar.append(
+        {
+            "id": gid,
+            "judul": game_data.get("title", "-"),
+            "genre": game_data.get("genre", "-"),
+            "platform": game_data.get("platform", "-"),
+            "tanggal_rilis": game_data.get("release_date", "-"),
+            "thumbnail": game_data.get("thumbnail", ""),
+            "status": "Free-to-Play",
+            "rating": rata_val,
+        }
+    )
+
+
+def _hapus_rating_pengguna(gid: int, nama_user: str) -> None:
+    semua = st.session_state.get("rating_game", {})
+    data_game = semua.get(str(gid))
+    if isinstance(data_game, dict) and nama_user in data_game:
+        del data_game[nama_user]
+        if not data_game:
+            del semua[str(gid)]
+
+
 # Game yang dipilih dari katalog
 game_id = st.session_state.get("game_dipilih")
 
@@ -40,8 +78,17 @@ if not game or not game.get("title"):
     st.warning("Data game tidak ditemukan.")
     st.stop()
 
+rata, jumlah = rata_rating(game_id)
+
 # Informasi utama
-st.title(f"{game['title']}")
+col_judul_game, col_wish_game = st.columns([4.5, 1.5], vertical_alignment="center")
+with col_judul_game:
+    st.title(f"{game['title']}")
+with col_wish_game:
+    label_wish = "Hapus dari Wishlist" if _ada_di_wishlist(game_id) else "Tambah ke Wishlist"
+    if st.button(label_wish, key=f"detail_wish_{game_id}", use_container_width=True):
+        _toggle_wishlist(game, rata if jumlah > 0 else 0.0)
+        st.rerun()
 
 kiri, kanan = st.columns([2, 3], gap="large")
 
@@ -79,10 +126,18 @@ with kanan:
             format_func=lambda n: "⭐" * n,
             horizontal=True,
         )
-        kirim = st.form_submit_button("Simpan Rating")
+        btn_simpan, btn_hapus = st.columns([1, 1])
+        kirim = btn_simpan.form_submit_button("Simpan Rating", use_container_width=True)
+        hapus = btn_hapus.form_submit_button("Hapus Rating", use_container_width=True)
+
         if kirim:
             beri_rating(game_id, user, nilai)
             st.success("Rating kamu tersimpan.")
+            st.rerun()
+        elif hapus:
+            _hapus_rating_pengguna(game_id, user)
+            st.success("Rating kamu dihapus.")
+            st.rerun()
 
     rata, jumlah = rata_rating(game_id)
     with tempat_rating.container():
@@ -115,3 +170,16 @@ if screenshots:
         kolom = st.columns(3)
         for kol, url in zip(kolom, screenshots[awal : awal + 3]):
             kol.image(url, width="stretch")
+
+st.divider()
+
+# Kolom komentar (tampilan input saja, belum disimpan)
+st.subheader("Komentar")
+with st.form(f"form_komentar_{game_id}", clear_on_submit=True):
+    st.text_area(
+        "Tulis komentar",
+        placeholder="Tulis pendapat atau ulasanmu tentang game ini...",
+    )
+    kirim_komentar = st.form_submit_button("Kirim Komentar")
+    if kirim_komentar:
+        st.info("Kolom komentar belum terhubung ke penyimpanan.")
