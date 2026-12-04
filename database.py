@@ -5,43 +5,178 @@ from pathlib import Path
 FILE_DB = Path(__file__).resolve().parent / "data" / "akun.db"
 
 AKUN_DEMO = [
-    ("neo_demo", "2007-04-30", "Neo@1234"),
-    ("glen_demo", "2007-05-13", "Glen#1234"),
+    ("neo_demo", "Neo Demo", "2007-04-30", "Neo@1234"),
+    ("glen_demo", "Glen Demo", "2007-05-13", "Glen#1234"),
 ]
+_SUDAH_SIAP: set[str] = set()
+
+def _siapkan_skema(koneksi: sqlite3.Connection, database_baru: bool) -> None:
+    koneksi.execute(
+        """
+        CREATE TABLE IF NOT EXISTS akun (
+            username      TEXT PRIMARY KEY,
+            nama_asli     TEXT NOT NULL DEFAULT '',
+            tanggal_lahir TEXT NOT NULL,
+            password      TEXT NOT NULL,
+            dibuat_pada   TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+        )
+        """
+    )
+    
+    kolom = {baris[1] for baris in koneksi.execute("PRAGMA table_info(akun)")}
+    if "nama_asli" not in kolom:
+        koneksi.execute("ALTER TABLE akun ADD COLUMN nama_asli TEXT NOT NULL DEFAULT ''")
+        
+    koneksi.execute(
+        """
+        CREATE TABLE IF NOT EXISTS rating (
+            username    TEXT    NOT NULL,
+            game_id     INTEGER NOT NULL,
+            nilai       INTEGER NOT NULL CHECK (nilai BETWEEN 1 AND 5),
+            diubah_pada TEXT    NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            PRIMARY KEY (username, game_id)
+        )
+        """
+    )
+    koneksi.execute("CREATE INDEX IF NOT EXISTS idx_rating_game ON rating (game_id)")
+    
+    koneksi.execute(
+        """
+        CREATE TABLE IF NOT EXISTS wishlist (
+            username      TEXT    NOT NULL,
+            game_id       INTEGER NOT NULL,
+            judul         TEXT    NOT NULL DEFAULT '-',
+            genre         TEXT    NOT NULL DEFAULT '-',
+            platform      TEXT    NOT NULL DEFAULT '-',
+            tanggal_rilis TEXT    NOT NULL DEFAULT '-',
+            thumbnail     TEXT    NOT NULL DEFAULT '',
+            ditambah_pada TEXT    NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            PRIMARY KEY (username, game_id)
+        )
+        """
+    )
+    if database_baru:
+        koneksi.executemany(
+            "INSERT INTO akun (username, nama_asli, tanggal_lahir, password) VALUES (?, ?, ?, ?)",
+            AKUN_DEMO,
+        )
+    koneksi.commit()
 
 def _buka_koneksi() -> sqlite3.Connection:
     database_baru = not FILE_DB.exists()
     FILE_DB.parent.mkdir(parents=True, exist_ok=True)
 
     koneksi = sqlite3.connect(FILE_DB)
-    koneksi.execute(
-    )
-    if database_baru:
-        koneksi.executemany(
-            "INSERT INTO akun (username, tanggal_lahir, password) VALUES (?, ?, ?)",
-            AKUN_DEMO,
-        )
-    koneksi.commit()
+    jalur = str(FILE_DB)
+    if database_baru or jalur not in _SUDAH_SIAP:
+        _siapkan_skema(koneksi, database_baru)
+        _SUDAH_SIAP.add(jalur)
     return koneksi
+
 
 def cari_akun(username: str) -> dict | None:
     with closing(_buka_koneksi()) as koneksi:
         baris = koneksi.execute(
-            "SELECT username, tanggal_lahir, password FROM akun WHERE username = ?",
+            "SELECT username, nama_asli, tanggal_lahir, password FROM akun WHERE username = ?",
             (username,),
         ).fetchone()
     if baris is None:
         return None
-    return {"username": baris[0], "tanggal_lahir": baris[1], "password": baris[2]}
+    return {"username": baris[0], "nama_asli": baris[1], "tanggal_lahir": baris[2], "password": baris[3]}
 
-def tambah_akun(username: str, tanggal_lahir, password: str) -> bool:
+def tambah_akun(username: str, nama_asli: str, tanggal_lahir, password: str) -> bool:
     with closing(_buka_koneksi()) as koneksi:
         try:
-            with koneksi:  # otomatis commit jika berhasil, rollback jika gagal
+            with koneksi:
                 koneksi.execute(
-                    "INSERT INTO akun (username, tanggal_lahir, password) VALUES (?, ?, ?)",
-                    (username, str(tanggal_lahir), password),
+                    "INSERT INTO akun (username, nama_asli, tanggal_lahir, password) VALUES (?, ?, ?, ?)",
+                    (username, nama_asli, str(tanggal_lahir), password),
                 )
             return True
         except sqlite3.IntegrityError:
             return False
+
+def simpan_rating(username: str, game_id: int, nilai: int) -> None:
+    with closing(_buka_koneksi()) as koneksi:
+        with koneksi:
+            koneksi.execute(
+                """
+                INSERT INTO rating (username, game_id, nilai) VALUES (?, ?, ?)
+                ON CONFLICT (username, game_id)
+                DO UPDATE SET nilai = excluded.nilai, diubah_pada = CURRENT_TIMESTAMP
+                """,
+                (username, int(game_id), int(nilai)),
+            )
+            
+def hapus_rating(username: str, game_id: int) -> None:
+    with closing(_buka_koneksi()) as koneksi:
+        with koneksi:
+            koneksi.execute(
+                "DELETE FROM rating WHERE username = ? AND game_id = ?",
+                (username, int(game_id)),
+            )
+            
+def ambil_rating_milik(username: str, game_id: int) -> int | None:
+    with closing(_buka_koneksi()) as koneksi:
+        baris = koneksi.execute(
+            "SELECT nilai FROM rating WHERE username = ? AND game_id = ?",
+            (username, int(game_id)),
+        ).fetchone()
+    return None if baris is None else baris[0]
+
+def hitung_rata_rating(game_id: int) -> tuple[float, int]:
+    with closing(_buka_koneksi()) as koneksi:
+        rata, jumlah = koneksi.execute(
+            "SELECT AVG(nilai), COUNT(*) FROM rating WHERE game_id = ?",
+            (int(game_id),),
+        ).fetchone()
+    return (round(rata, 1), jumlah) if jumlah else (0.0, 0)
+
+def ada_di_wishlist(username: str, game_id: int) -> bool:
+    with closing(_buka_koneksi()) as koneksi:
+        baris = koneksi.execute(
+            "SELECT 1 FROM wishlist WHERE username = ? AND game_id = ?",
+            (username, int(game_id)),
+        ).fetchone()
+    return baris is not None
+
+def tambah_wishlist(username: str, game: dict) -> None:
+    with closing(_buka_koneksi()) as koneksi:
+        with koneksi:
+            koneksi.execute(
+                """
+                INSERT OR IGNORE INTO wishlist (username, game_id, judul, genre, platform, tanggal_rilis, thumbnail)
+                VALUES (?, ?, ?, ?, ?, ?, ?)
+                """,
+                (
+                    username,
+                    int(game["id"]),
+                    game.get("title", "-"),
+                    game.get("genre", "-"),
+                    game.get("platform", "-"),
+                    game.get("release_date", "-"),
+                    game.get("thumbnail", ""),
+                ),
+            )
+
+def hapus_wishlist(username: str, game_id: int) -> None:
+    with closing(_buka_koneksi()) as koneksi:
+        with koneksi:
+            koneksi.execute(
+                "DELETE FROM wishlist WHERE username = ? AND game_id = ?",
+                (username, int(game_id)),
+            )
+
+def ambil_wishlist(username: str) -> list[dict]:
+    with closing(_buka_koneksi()) as koneksi:
+        baris = koneksi.execute(
+            """
+            SELECT game_id, judul, genre, platform, tanggal_rilis, thumbnail
+            FROM wishlist WHERE username = ? ORDER BY ditambah_pada, rowid
+            """,
+            (username,),
+        ).fetchall()
+    return [
+        {"id": b[0], "judul": b[1], "genre": b[2], "platform": b[3], "tanggal_rilis": b[4], "thumbnail": b[5]}
+        for b in baris
+    ]
