@@ -5,6 +5,7 @@ from database import cari_akun, tambah_akun
 
 KEY_TETAP = []
 
+
 def validasi_password(password: str) -> tuple[bool, str]:
     if len(password) < 8:
         return False, "Password harus memiliki minimal 8 karakter."
@@ -14,9 +15,11 @@ def validasi_password(password: str) -> tuple[bool, str]:
         return False, "Password harus mengandung minimal 1 simbol spesial (misalnya !@#$%^&*)."
     return True, ""
 
+
 def _siapkan_data_akun() -> None:
     if "user_aktif" not in st.session_state:
         st.session_state["user_aktif"] = None
+
 
 def _tampilkan_halaman_auth() -> None:
     _, tengah, _ = st.columns([1, 2, 1])
@@ -53,11 +56,28 @@ def _tampilkan_halaman_auth() -> None:
             with st.form("form_register"):
                 username_reg = st.text_input("Username (unik, tanpa spasi)")
                 nama_asli_reg = st.text_input("Your Name (nama asli)")
-                tgl_lahir = st.date_input(
-                    "Tanggal Ulang Tahun",
-                    min_value=date(1950, 1, 1),
-                    max_value=date.today(),
+
+                st.caption("Tanggal Ulang Tahun")
+                kol_tgl, kol_bln, kol_thn = st.columns([1, 1.6, 1.2])
+                nama_bulan = [
+                    "Januari", "Februari", "Maret", "April", "Mei", "Juni",
+                    "Juli", "Agustus", "September", "Oktober", "November", "Desember",
+                ]
+                hari_reg = kol_tgl.selectbox("Tanggal", list(range(1, 32)), label_visibility="collapsed")
+                bulan_reg = kol_bln.selectbox(
+                    "Bulan",
+                    list(range(1, 13)),
+                    format_func=lambda b: nama_bulan[b - 1],
+                    label_visibility="collapsed",
                 )
+                daftar_tahun = list(range(date.today().year, 1949, -1))
+                tahun_reg = kol_thn.selectbox(
+                    "Tahun",
+                    daftar_tahun,
+                    index=daftar_tahun.index(2005) if 2005 in daftar_tahun else 0,
+                    label_visibility="collapsed",
+                )
+
                 pass_reg = st.text_input("Password (min. 8 karakter, 1 angka, 1 simbol)", type="password")
                 pass_konf = st.text_input("Konfirmasi Password", type="password")
                 submit_reg = st.form_submit_button("Daftar", use_container_width=True)
@@ -67,6 +87,11 @@ def _tampilkan_halaman_auth() -> None:
                     nama_asli = nama_asli_reg.strip()
                     valid_pass, pesan_pass = validasi_password(pass_reg)
 
+                    try:
+                        tgl_lahir = date(tahun_reg, bulan_reg, hari_reg)
+                    except ValueError:
+                        tgl_lahir = None
+
                     if not nama:
                         st.error("Username tidak boleh kosong.")
                     elif " " in nama:
@@ -75,6 +100,8 @@ def _tampilkan_halaman_auth() -> None:
                         st.error("Your Name (nama asli) wajib diisi, minimal 2 karakter.")
                     elif len(nama_asli) > 50:
                         st.error("Your Name (nama asli) maksimal 50 karakter.")
+                    elif tgl_lahir is None:
+                        st.error("Tanggal ulang tahun tidak valid untuk bulan yang dipilih.")
                     elif cari_akun(nama) is not None:
                         st.error(f"Nama akun '{nama}' sudah digunakan. Pilih nama akun lain.")
                     elif not valid_pass:
