@@ -111,7 +111,7 @@ with tab_beranda:
     st.session_state["last_genre"] = genre_pilihan
     col4.metric("Genre Terakhir Dicari", genre_pilihan)
 
-    st.subheader(f"Game Serupa - Genre: {genre_pilihan}")
+
 
     if not df_games.empty and "genre" in df_games.columns:
         serupa = df_games[df_games["genre"].astype(str).str.lower() == genre_pilihan.lower()].head(6)
