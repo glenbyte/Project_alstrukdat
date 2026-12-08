@@ -6,11 +6,10 @@ import streamlit as st
 from database import ambil_wishlist, hapus_wishlist
 from auth import wajib_login
 
-st.set_page_config(page_title="Wishlist & Ekspor", layout="wide")
+st.set_page_config(page_title="Wishlist", layout="wide")
 user = wajib_login()
 
-st.title("Wishlist Game Gratis")
-st.caption("Game gratis yang kamu simpan dari halaman detail game")
+st.caption("Game gratis yang kamu simpan.")
 
 daftar_wish = ambil_wishlist(user)
 ada_data = len(daftar_wish) > 0

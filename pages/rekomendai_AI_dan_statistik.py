@@ -81,7 +81,6 @@ def teks_rating(g: dict) -> str:
         return f"⭐ {g['rating']} (simulasi)"
     return f"⭐ {g['rating']} ({g['jumlah_rating']} rating)"
 
-
 def rating_simulasi(game_id: int) -> float:
     acak = random.Random(int(game_id) * 7919)
     return round(max(1.5, min(4.9, acak.gauss(3.6, 0.5))), 1)
@@ -93,7 +92,6 @@ def potong(teks: str, panjang: int = 30) -> str:
 
 def _simpan(key_widget: str, key_simpan: str) -> None:
     st.session_state[key_simpan] = st.session_state[key_widget]
-
 
 def kartu_game(g: dict, prefix: str, catatan: str | None = None, beban: str | None = None) -> None:
     with st.container(border=True):
@@ -131,7 +129,6 @@ def ambil_api_key() -> str | None:
         except Exception:
             kunci = None
     return kunci.strip() if kunci else None
-
 
 def spek_pengguna() -> dict | None:
     spek = st.session_state.get("spek_pc")
@@ -212,7 +209,7 @@ def panggil_gemini(prompt: str, api_key: str) -> str:
 
 def urai_json(teks: str):
     teks = teks.strip()
-    if teks.startswith("```"):  # buang pagar kode ```json ... ```
+    if teks.startswith("```"):
         teks = re.sub(r"^```(?:json)?\s*|\s*```$", "", teks).strip()
     return json.loads(teks)
 
@@ -236,7 +233,7 @@ def tanya_gemini(kandidat: list[dict], spek: dict | None, api_key: str) -> tuple
             gid = int(item.get("id"))
         except (TypeError, ValueError):
             continue
-        if gid in id_valid and gid not in terpakai:  # tolak game yang tidak ada di katalog
+        if gid in id_valid and gid not in terpakai:
             terpakai.add(gid)
             hasil.append(
                 {"id": gid, "alasan": str(item.get("alasan", "")).strip(), "beban": str(item.get("beban", "")).strip()}
@@ -271,7 +268,6 @@ def buat_rekomendasi(games: list[dict], spek: dict | None, dikecualikan: set) ->
         "pilihan": pilihan,
     }
 
-# Grafik Matplotlib
 def gaya(ax) -> None:
     ax.spines[["top", "right"]].set_visible(False)
     ax.grid(axis="y", alpha=0.25)
@@ -343,7 +339,6 @@ def grafik_tahun(games: list[dict]) -> Figure | None:
     fig.tight_layout()
     return fig
 
-
 def grafik_top10(top: list[dict], ada_simulasi: bool) -> Figure:
     judul = [potong(g.get("title", "-")) for g in top]
     nilai = [g["rating"] for g in top]
@@ -365,7 +360,7 @@ def grafik_top10(top: list[dict], ada_simulasi: bool) -> Figure:
     fig.tight_layout()
     return fig
 
-st.title("Rekomendasi AI")
+st.title("Rekomendasi Harian")
 
 try:
     data_api = ambil_semua_game()
@@ -435,7 +430,7 @@ if (
     del riwayat[:-24]
 
 if state["sumber"] == "gemini":
-    st.success(f"✨ **{state['tema']}** - dipilihkan oleh Gemini ({date.today().strftime('%d/%m/%Y')})")
+    st.success(f"**{state['tema']}** - dipilihkan oleh Gemini ({date.today().strftime('%d/%m/%Y')})")
 else:
     st.info(f"**{state['tema']}**")
 if state["catatan"]:
@@ -453,7 +448,6 @@ if state["sumber"] == "gemini" and spek:
 
 st.divider()
 
-# 2) Statistik (4 grafik Matplotlib)
 st.header("Statistik Katalog")
 
 ada_simulasi = any(g["simulasi"] for g in games)
@@ -497,7 +491,7 @@ if acak_ulang or "acak_ids" not in st.session_state:
     st.session_state["acak_ids"] = [g["id"] for g in random.sample(games, min(JUMLAH_ACAK, len(games)))]
 
 acak = [peta_game[i] for i in st.session_state["acak_ids"] if i in peta_game]
-if len(acak) < min(JUMLAH_ACAK, len(games)):  # data katalog berubah -> acak lagi
+if len(acak) < min(JUMLAH_ACAK, len(games)):
     acak = random.sample(games, min(JUMLAH_ACAK, len(games)))
     st.session_state["acak_ids"] = [g["id"] for g in acak]
 

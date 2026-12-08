@@ -8,7 +8,7 @@ from auth import wajib_login
 from helper_game import ambil_semua_game, catat_riwayat, rata_rating
 from sorting import ALGORITMA, urutkan
 
-st.set_page_config(page_title="Katalog Game & Filter", page_icon="", layout="wide")
+st.set_page_config(page_title="Katalog Game & Filter", layout="wide")
 user = wajib_login()
 
 PER_HALAMAN = 12
@@ -20,30 +20,24 @@ OPSI_SORT_BY = {
     "Rating": "rating",
 }
 
-# Fungsi bantu
 def _simpan(key_widget: str, key_simpan: str) -> None:
     st.session_state[key_simpan] = st.session_state[key_widget]
 
-
 def _index(opsi: list, nilai) -> int:
     return opsi.index(nilai) if nilai in opsi else 0
-
 
 def _buka_detail(game_id: int) -> None:
     st.session_state["game_dipilih"] = int(game_id)
     st.switch_page("pages/detail_game.py")
 
-
 def _ganti_halaman(selisih: int) -> None:
     st.session_state["f_halaman"] = st.session_state.get("f_halaman", 1) + selisih
-
 
 def _teks_rating(game: dict) -> str:
     if game["jumlah_rating"] == 0:
         return "Belum ada rating"
     return f"⭐ {game['rating']} ({game['jumlah_rating']} rating)"
 
-# Data
 st.title("Katalog Game & Filter")
 st.caption("Klik judul game atau pilih baris untuk melihat detail")
 
@@ -62,7 +56,6 @@ for g in data_api:
     nilai, jumlah = rata_rating(g["id"])
     games.append({**g, "rating": nilai, "jumlah_rating": jumlah})
 
-# Sidebar: filter & pengurutan
 with st.sidebar:
     st.header("Filter & Urutkan")
 
@@ -175,7 +168,6 @@ kata_kunci = keyword.strip()
 field_urut = OPSI_SORT_BY[sort_label]
 menaik = urutan == "Ascending"
 
-# Catat riwayat pencarian
 if kata_kunci:
     if kata_kunci != st.session_state.get("riwayat_terakhir"):
         catat_riwayat(user, kata_kunci, genre)
@@ -183,7 +175,6 @@ if kata_kunci:
 else:
     st.session_state["riwayat_terakhir"] = None
 
-# Filter
 def lolos_filter(g: dict) -> bool:
     if kata_kunci:
         k = kata_kunci.lower()
@@ -201,10 +192,8 @@ def lolos_filter(g: dict) -> bool:
         return False
     return True
 
-
 hasil_filter = [g for g in games if lolos_filter(g)]
 
-# Sorting manual (Merge Sort / Quick Sort) -> lihat sorting.py
 hasil, _, _ = urutkan(hasil_filter, field_urut, algoritma, menaik)
 
 st.info(f"Menampilkan **{len(hasil)}** dari **{len(games)}** game")

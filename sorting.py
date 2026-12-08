@@ -14,7 +14,6 @@ def merge_sort(data: list, menaik: bool, hitung: dict) -> list:
     kanan = merge_sort(data[tengah:], menaik, hitung)
     return _gabung(kiri, kanan, menaik, hitung)
 
-
 def _gabung(kiri: list, kanan: list, menaik: bool, hitung: dict) -> list:
     hasil = []
     i = j = 0
@@ -35,13 +34,11 @@ def quick_sort(data: list, menaik: bool, hitung: dict) -> list:
     _quick(arr, 0, len(arr) - 1, menaik, hitung)
     return arr
 
-
 def _quick(arr: list, rendah: int, tinggi: int, menaik: bool, hitung: dict) -> None:
     if rendah < tinggi:
         posisi_pivot = _partisi(arr, rendah, tinggi, menaik, hitung)
         _quick(arr, rendah, posisi_pivot - 1, menaik, hitung)
         _quick(arr, posisi_pivot + 1, tinggi, menaik, hitung)
-
 
 def _partisi(arr: list, rendah: int, tinggi: int, menaik: bool, hitung: dict) -> int:
     tengah = (rendah + tinggi) // 2

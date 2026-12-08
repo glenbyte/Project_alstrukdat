@@ -31,7 +31,6 @@ SPEK_DEFAULT = {
     "storage": 60,
 }
 
-# Inisialisasi session_state
 if "spek_pc" not in st.session_state:
     st.session_state["spek_pc"] = dict(SPEK_DEFAULT)
 if "user_aktif" not in st.session_state:
@@ -39,7 +38,6 @@ if "user_aktif" not in st.session_state:
 if "last_genre" not in st.session_state:
     st.session_state["last_genre"] = "Shooter"
 
-# Fungsi bantu
 @st.cache_data(ttl=300, show_spinner="Mengambil data dari FreeToGame API...")
 def ambil_data_freetogame(platform: str | None = None, category: str | None = None) -> list[dict]:
     params = {}
@@ -91,7 +89,6 @@ with tab_beranda:
         st.error(f"Gagal terhubung ke FreeToGame API: {exc}")
         df_games = pd.DataFrame()
 
-    # Ringkasan metrik
     col1, col2, col3, col4 = st.columns(4)
     if not df_games.empty:
         col1.metric("Total Game (API)", f"{len(df_games):,}")
@@ -110,8 +107,6 @@ with tab_beranda:
     )
     st.session_state["last_genre"] = genre_pilihan
     col4.metric("Genre Terakhir Dicari", genre_pilihan)
-
-
 
     if not df_games.empty and "genre" in df_games.columns:
         serupa = df_games[df_games["genre"].astype(str).str.lower() == genre_pilihan.lower()].head(6)
@@ -149,7 +144,6 @@ with tab_spek:
                 st.error("File bukan JSON yang valid.")
             else:
                 if isinstance(data, dict):
-                    # Gabungkan dengan default supaya key yang hilang tidak membuat error
                     st.session_state["spek_pc"] = {**SPEK_DEFAULT, **data}
                     st.session_state["spek_diisi"] = True
                     st.success("Profil dari file JSON berhasil dimuat.")

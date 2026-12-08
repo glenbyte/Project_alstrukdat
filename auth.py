@@ -5,7 +5,6 @@ from database import cari_akun, tambah_akun
 
 KEY_TETAP = []
 
-
 def validasi_password(password: str) -> tuple[bool, str]:
     if len(password) < 8:
         return False, "Password harus memiliki minimal 8 karakter."
@@ -15,11 +14,9 @@ def validasi_password(password: str) -> tuple[bool, str]:
         return False, "Password harus mengandung minimal 1 simbol spesial (misalnya !@#$%^&*)."
     return True, ""
 
-
 def _siapkan_data_akun() -> None:
     if "user_aktif" not in st.session_state:
         st.session_state["user_aktif"] = None
-
 
 def _tampilkan_halaman_auth() -> None:
     _, tengah, _ = st.columns([1, 2, 1])
@@ -86,7 +83,6 @@ def _tampilkan_halaman_auth() -> None:
                     nama = username_reg.strip()
                     nama_asli = nama_asli_reg.strip()
                     valid_pass, pesan_pass = validasi_password(pass_reg)
-
                     try:
                         tgl_lahir = date(tahun_reg, bulan_reg, hari_reg)
                     except ValueError:
@@ -112,7 +108,6 @@ def _tampilkan_halaman_auth() -> None:
                         st.error(f"Username '{nama}' sudah digunakan. Pilih username lain.")
                     else:
                         st.success(f"Registrasi berhasil untuk **{nama_asli}** (@{nama})! Silakan masuk melalui tab **Login**.")
-
 
 def wajib_login() -> str:
     _siapkan_data_akun()
