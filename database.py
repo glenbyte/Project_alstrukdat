@@ -22,10 +22,10 @@ def _siapkan_skema(koneksi: sqlite3.Connection, database_baru: bool) -> None:
         )
         """
     )
-    
+
     kolom = {baris[1] for baris in koneksi.execute("PRAGMA table_info(akun)")}
     if "nama_asli" not in kolom:
-        koneksi.execute("ALTER TABLE akun ADD COLUMN nama_asli TEXT NOT NULL DEFAULT ''") 
+        koneksi.execute("ALTER TABLE akun ADD COLUMN nama_asli TEXT NOT NULL DEFAULT ''")
     koneksi.execute(
         """
         CREATE TABLE IF NOT EXISTS rating (
@@ -65,6 +65,18 @@ def _siapkan_skema(koneksi: sqlite3.Connection, database_baru: bool) -> None:
         """
     )
     koneksi.execute("CREATE INDEX IF NOT EXISTS idx_riwayat_user ON riwayat (username, id)")
+    koneksi.execute(
+        """
+        CREATE TABLE IF NOT EXISTS komentar (
+            id       INTEGER PRIMARY KEY AUTOINCREMENT,
+            username TEXT    NOT NULL,
+            game_id  INTEGER NOT NULL,
+            isi      TEXT    NOT NULL,
+            waktu    TEXT    NOT NULL DEFAULT (datetime('now', 'localtime'))
+        )
+        """
+    )
+    koneksi.execute("CREATE INDEX IF NOT EXISTS idx_komentar_game ON komentar (game_id, id)")
     if database_baru:
         koneksi.executemany(
             "INSERT INTO akun (username, nama_asli, tanggal_lahir, password) VALUES (?, ?, ?, ?)",
@@ -117,7 +129,7 @@ def simpan_rating(username: str, game_id: int, nilai: int) -> None:
                 """,
                 (username, int(game_id), int(nilai)),
             )
-            
+
 def hapus_rating(username: str, game_id: int) -> None:
     with closing(_buka_koneksi()) as koneksi:
         with koneksi:
@@ -125,7 +137,7 @@ def hapus_rating(username: str, game_id: int) -> None:
                 "DELETE FROM rating WHERE username = ? AND game_id = ?",
                 (username, int(game_id)),
             )
-            
+
 def ambil_rating_milik(username: str, game_id: int) -> int | None:
     with closing(_buka_koneksi()) as koneksi:
         baris = koneksi.execute(
@@ -190,6 +202,7 @@ def ambil_wishlist(username: str) -> list[dict]:
         {"id": b[0], "judul": b[1], "genre": b[2], "platform": b[3], "tanggal_rilis": b[4], "thumbnail": b[5]}
         for b in baris
     ]
+
 def tambah_riwayat(username: str, kata_kunci: str, genre: str) -> None:
     with closing(_buka_koneksi()) as koneksi:
         with koneksi:
@@ -197,7 +210,7 @@ def tambah_riwayat(username: str, kata_kunci: str, genre: str) -> None:
                 "INSERT INTO riwayat (username, kata_kunci, genre) VALUES (?, ?, ?)",
                 (username, kata_kunci, genre),
             )
-            
+
 def ambil_riwayat(username: str, batas: int = 100) -> list[dict]:
     with closing(_buka_koneksi()) as koneksi:
         baris = koneksi.execute(
@@ -205,3 +218,27 @@ def ambil_riwayat(username: str, batas: int = 100) -> list[dict]:
             (username, int(batas)),
         ).fetchall()
     return [{"Waktu": b[0], "Kata Kunci": b[1], "Genre": b[2]} for b in baris]
+
+def tambah_komentar(username: str, game_id: int, isi: str) -> None:
+    with closing(_buka_koneksi()) as koneksi:
+        with koneksi:
+            koneksi.execute(
+                "INSERT INTO komentar (username, game_id, isi) VALUES (?, ?, ?)",
+                (username, int(game_id), isi.strip()),
+            )
+
+def ambil_komentar(game_id: int) -> list[dict]:
+    with closing(_buka_koneksi()) as koneksi:
+        baris = koneksi.execute(
+            "SELECT id, username, isi, waktu FROM komentar WHERE game_id = ? ORDER BY id DESC",
+            (int(game_id),),
+        ).fetchall()
+    return [{"id": b[0], "username": b[1], "isi": b[2], "waktu": b[3]} for b in baris]
+
+def hapus_komentar(komentar_id: int, username: str) -> None:
+    with closing(_buka_koneksi()) as koneksi:
+        with koneksi:
+            koneksi.execute(
+                "DELETE FROM komentar WHERE id = ? AND username = ?",
+                (int(komentar_id), username),
+            )

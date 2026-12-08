@@ -1,6 +1,14 @@
 import requests
 import streamlit as st
-from database import ada_di_wishlist, hapus_rating, hapus_wishlist, tambah_wishlist
+from database import (
+    ada_di_wishlist,
+    ambil_komentar,
+    hapus_komentar,
+    hapus_rating,
+    hapus_wishlist,
+    tambah_komentar,
+    tambah_wishlist,
+)
 
 from auth import wajib_login
 from helper_game import ambil_detail_game, beri_rating, rata_rating, rating_milik
@@ -151,10 +159,30 @@ st.divider()
 
 st.subheader("Komentar")
 with st.form(f"form_komentar_{game_id}", clear_on_submit=True):
-    st.text_area(
+    teks_komentar = st.text_area(
         "Tulis komentar",
         placeholder="Tulis pendapat atau ulasanmu tentang game ini...",
     )
     kirim_komentar = st.form_submit_button("Kirim Komentar")
     if kirim_komentar:
-        st.info("Kolom komentar belum terhubung ke penyimpanan.")
+        if not teks_komentar.strip():
+            st.warning("Komentar tidak boleh kosong.")
+        else:
+            tambah_komentar(user, game_id, teks_komentar)
+            st.rerun()
+
+daftar_komentar = ambil_komentar(game_id)
+if not daftar_komentar:
+    st.caption("Belum ada komentar untuk game ini.")
+else:
+    for item in daftar_komentar:
+        with st.container(border=True):
+            col_info, col_hapus = st.columns([6, 1], vertical_alignment="center")
+            with col_info:
+                st.markdown(f"**{item['username']}** · _{item['waktu']}_")
+                st.write(item["isi"])
+            with col_hapus:
+                if item["username"] == user:
+                    if st.button("Hapus", key=f"hapus_komen_{item['id']}", use_container_width=True):
+                        hapus_komentar(item["id"], user)
+                        st.rerun()
