@@ -1,6 +1,6 @@
 import pandas as pd
 import streamlit as st
-from database import cari_akun
+from database import ambil_riwayat, cari_akun
 from auth import wajib_login
 
 st.set_page_config(page_title="Akun Kamu", layout="wide")
@@ -24,17 +24,10 @@ col_b.metric("Your Name", data_akun.get("nama_asli") or "-")
 col_c.metric("Tanggal Lahir", data_akun.get("tanggal_lahir", "-"))
 
 st.divider()
-
 st.subheader("Riwayat Pencarian Game")
 
-df_riwayat = pd.DataFrame(st.session_state["riwayat_pencarian"])
-df_tampil = df_riwayat[df_riwayat["Nama Akun"] == user]
-
-if df_tampil.empty:
+riwayat = ambil_riwayat(user)
+if not riwayat:
     st.warning("Belum ada riwayat pencarian untuk akun ini.")
 else:
-    st.dataframe(
-        df_tampil[["Nama Akun", "Nama Game", "Genre"]],
-        use_container_width=True,
-        hide_index=True,
-    )
+    st.dataframe(pd.DataFrame(riwayat), width="stretch", hide_index=True)

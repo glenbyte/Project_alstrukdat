@@ -25,8 +25,7 @@ def _siapkan_skema(koneksi: sqlite3.Connection, database_baru: bool) -> None:
     
     kolom = {baris[1] for baris in koneksi.execute("PRAGMA table_info(akun)")}
     if "nama_asli" not in kolom:
-        koneksi.execute("ALTER TABLE akun ADD COLUMN nama_asli TEXT NOT NULL DEFAULT ''")
-        
+        koneksi.execute("ALTER TABLE akun ADD COLUMN nama_asli TEXT NOT NULL DEFAULT ''") 
     koneksi.execute(
         """
         CREATE TABLE IF NOT EXISTS rating (
@@ -39,7 +38,6 @@ def _siapkan_skema(koneksi: sqlite3.Connection, database_baru: bool) -> None:
         """
     )
     koneksi.execute("CREATE INDEX IF NOT EXISTS idx_rating_game ON rating (game_id)")
-    
     koneksi.execute(
         """
         CREATE TABLE IF NOT EXISTS wishlist (
@@ -55,6 +53,18 @@ def _siapkan_skema(koneksi: sqlite3.Connection, database_baru: bool) -> None:
         )
         """
     )
+    koneksi.execute(
+        """
+        CREATE TABLE IF NOT EXISTS riwayat (
+            id         INTEGER PRIMARY KEY AUTOINCREMENT,
+            username   TEXT NOT NULL,
+            kata_kunci TEXT NOT NULL,
+            genre      TEXT NOT NULL DEFAULT 'Semua',
+            waktu      TEXT NOT NULL DEFAULT (datetime('now', 'localtime'))
+        )
+        """
+    )
+    koneksi.execute("CREATE INDEX IF NOT EXISTS idx_riwayat_user ON riwayat (username, id)")
     if database_baru:
         koneksi.executemany(
             "INSERT INTO akun (username, nama_asli, tanggal_lahir, password) VALUES (?, ?, ?, ?)",
@@ -180,3 +190,18 @@ def ambil_wishlist(username: str) -> list[dict]:
         {"id": b[0], "judul": b[1], "genre": b[2], "platform": b[3], "tanggal_rilis": b[4], "thumbnail": b[5]}
         for b in baris
     ]
+def tambah_riwayat(username: str, kata_kunci: str, genre: str) -> None:
+    with closing(_buka_koneksi()) as koneksi:
+        with koneksi:
+            koneksi.execute(
+                "INSERT INTO riwayat (username, kata_kunci, genre) VALUES (?, ?, ?)",
+                (username, kata_kunci, genre),
+            )
+            
+def ambil_riwayat(username: str, batas: int = 100) -> list[dict]:
+    with closing(_buka_koneksi()) as koneksi:
+        baris = koneksi.execute(
+            "SELECT waktu, kata_kunci, genre FROM riwayat WHERE username = ? ORDER BY id DESC LIMIT ?",
+            (username, int(batas)),
+        ).fetchall()
+    return [{"Waktu": b[0], "Kata Kunci": b[1], "Genre": b[2]} for b in baris]

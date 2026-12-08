@@ -3,7 +3,7 @@ import re
 import streamlit as st
 from database import cari_akun, tambah_akun
 
-KEY_TETAP = ["riwayat_pencarian"]
+KEY_TETAP = []
 
 def validasi_password(password: str) -> tuple[bool, str]:
     if len(password) < 8:

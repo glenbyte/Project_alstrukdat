@@ -1,6 +1,6 @@
 import requests
 import streamlit as st
-from database import ambil_rating_milik, hitung_rata_rating, simpan_rating
+from database import ambil_rating_milik, hitung_rata_rating, simpan_rating, tambah_riwayat
 
 API_GAMES = "https://www.freetogame.com/api/games"
 API_GAME_DETAIL = "https://www.freetogame.com/api/game"
@@ -32,5 +32,4 @@ def beri_rating(game_id: int, user: str, nilai: int) -> None:
     simpan_rating(user, game_id, nilai)  
 
 def catat_riwayat(user: str, kata_kunci: str, genre: str) -> None:
-    riwayat = st.session_state.setdefault("riwayat_pencarian", [])
-    riwayat.append({"Nama Akun": user, "Nama Game": kata_kunci, "Genre": genre})
+    tambah_riwayat(user, kata_kunci, genre)
