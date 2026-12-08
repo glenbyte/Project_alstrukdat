@@ -7,9 +7,9 @@ wishlist = st.Page("pages/wishlist_dan_ekspor.py", title="Wishlist")
 akun = st.Page("pages/akun_dan_riwayat.py", title="Akun")
 
 try:
-    detail = st.Page("pages/detail_game.py", title="Detail Game", icon="", visibility="hidden")
+    detail = st.Page("pages/detail_game.py", title="Detail Game", visibility="hidden")
 except TypeError:
-    detail = st.Page("pages/detail_game.py", title="Detail Game", icon="")
+    detail = st.Page("pages/detail_game.py", title="Detail Game")
 
 pg = st.navigation([beranda, katalog, rekomendasi, wishlist, akun, detail])
 pg.run()
