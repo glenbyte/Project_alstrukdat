@@ -34,7 +34,6 @@ def _toggle_wishlist(game_data: dict, rata_val: float) -> None:
 def _hapus_rating_pengguna(gid: int, nama_user: str) -> None:
     hapus_rating(nama_user, gid)
 
-# Game yang dipilih dari katalog
 game_id = st.session_state.get("game_dipilih")
 
 if game_id is None:
@@ -59,7 +58,6 @@ if not game or not game.get("title"):
 
 rata, jumlah = rata_rating(game_id)
 
-# Informasi utama
 col_judul_game, col_wish_game = st.columns([4.5, 1.5], vertical_alignment="center")
 with col_judul_game:
     st.title(f"{game['title']}")
@@ -75,7 +73,7 @@ with kiri:
     if game.get("thumbnail"):
         st.image(game["thumbnail"], width="stretch")
     if game.get("game_url"):
-        st.link_button("🔗 Kunjungi / Mainkan Game", game["game_url"])
+        st.link_button("Kunjungi / Mainkan Game", game["game_url"])
     if game.get("freetogame_profile_url"):
         st.link_button("Halaman di FreeToGame", game["freetogame_profile_url"])
 
@@ -127,7 +125,6 @@ with kanan:
 
 st.divider()
 
-# Deskripsi, syarat sistem, screenshot
 st.subheader("Deskripsi")
 st.write(game.get("description") or game.get("short_description") or "Tidak ada deskripsi.")
 
@@ -152,7 +149,6 @@ if screenshots:
 
 st.divider()
 
-# Kolom komentar (tampilan input saja, belum disimpan)
 st.subheader("Komentar")
 with st.form(f"form_komentar_{game_id}", clear_on_submit=True):
     st.text_area(
