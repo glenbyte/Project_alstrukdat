@@ -10,6 +10,8 @@ AKUN_DEMO = [
 ]
 _SUDAH_SIAP: set[str] = set()
 
+MAKS_KOMENTAR = 500
+
 def _siapkan_skema(koneksi: sqlite3.Connection, database_baru: bool) -> None:
     koneksi.execute(
         """
@@ -65,6 +67,18 @@ def _siapkan_skema(koneksi: sqlite3.Connection, database_baru: bool) -> None:
         """
     )
     koneksi.execute("CREATE INDEX IF NOT EXISTS idx_riwayat_user ON riwayat (username, id)")
+    koneksi.execute(
+        """
+        CREATE TABLE IF NOT EXISTS komentar (
+            id       INTEGER PRIMARY KEY AUTOINCREMENT,
+            game_id  INTEGER NOT NULL,
+            username TEXT    NOT NULL,
+            isi      TEXT    NOT NULL CHECK (length(isi) BETWEEN 1 AND 500),
+            waktu    TEXT    NOT NULL DEFAULT (datetime('now', 'localtime'))
+        )
+        """
+    )
+    koneksi.execute("CREATE INDEX IF NOT EXISTS idx_komentar_game ON komentar (game_id, id)")
     if database_baru:
         koneksi.executemany(
             "INSERT INTO akun (username, nama_asli, tanggal_lahir, password) VALUES (?, ?, ?, ?)",
@@ -205,3 +219,43 @@ def ambil_riwayat(username: str, batas: int = 100) -> list[dict]:
             (username, int(batas)),
         ).fetchall()
     return [{"Waktu": b[0], "Kata Kunci": b[1], "Genre": b[2]} for b in baris]
+
+def tambah_komentar(username: str, game_id: int, isi: str) -> bool:
+    isi = isi.strip()
+    if not isi or len(isi) > MAKS_KOMENTAR:
+        return False
+    with closing(_buka_koneksi()) as koneksi:
+        with koneksi:
+            koneksi.execute(
+                "INSERT INTO komentar (game_id, username, isi) VALUES (?, ?, ?)",
+                (int(game_id), username, isi),
+            )
+    return True
+
+def ambil_komentar(game_id: int, batas: int = 50) -> list[dict]:
+    with closing(_buka_koneksi()) as koneksi:
+        baris = koneksi.execute(
+            """
+            SELECT k.id, k.username, COALESCE(NULLIF(a.nama_asli, ''), k.username), k.isi, k.waktu
+            FROM komentar k LEFT JOIN akun a ON a.username = k.username
+            WHERE k.game_id = ?
+            ORDER BY k.id DESC LIMIT ?
+            """,
+            (int(game_id), int(batas)),
+        ).fetchall()
+    return [{"id": b[0], "username": b[1], "nama": b[2], "isi": b[3], "waktu": b[4]} for b in baris]
+
+def hitung_komentar(game_id: int) -> int:
+    with closing(_buka_koneksi()) as koneksi:
+        return koneksi.execute(
+            "SELECT COUNT(*) FROM komentar WHERE game_id = ?", (int(game_id),)
+        ).fetchone()[0]
+
+def hapus_komentar(komentar_id: int, username: str) -> bool:
+    with closing(_buka_koneksi()) as koneksi:
+        with koneksi:
+            hasil = koneksi.execute(
+                "DELETE FROM komentar WHERE id = ? AND username = ?",
+                (int(komentar_id), username),
+            )
+    return hasil.rowcount > 0

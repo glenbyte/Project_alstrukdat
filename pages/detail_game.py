@@ -1,6 +1,17 @@
+import re
 import requests
 import streamlit as st
-from database import ada_di_wishlist, hapus_rating, hapus_wishlist, tambah_wishlist
+from database import (
+    MAKS_KOMENTAR,
+    ada_di_wishlist,
+    ambil_komentar,
+    hapus_komentar,
+    hapus_rating,
+    hapus_wishlist,
+    hitung_komentar,
+    tambah_komentar,
+    tambah_wishlist,
+)
 
 from auth import wajib_login
 from helper_game import ambil_detail_game, beri_rating, rata_rating, rating_milik
@@ -33,6 +44,10 @@ def _toggle_wishlist(game_data: dict, rata_val: float) -> None:
 
 def _hapus_rating_pengguna(gid: int, nama_user: str) -> None:
     hapus_rating(nama_user, gid)
+    
+def _teks_aman(teks: str) -> str:
+    teks = re.sub(r"([\\`*_{}\[\]()#+\-.!|<>$~&])", r"\\\1", teks)
+    return teks.replace("\n", "  \n")
 
 game_id = st.session_state.get("game_dipilih")
 
@@ -149,12 +164,35 @@ if screenshots:
 
 st.divider()
 
-st.subheader("Komentar")
+jumlah_komentar = hitung_komentar(game_id)
+st.subheader(f"Komentar ({jumlah_komentar})")
+
 with st.form(f"form_komentar_{game_id}", clear_on_submit=True):
-    st.text_area(
+    isi_komentar = st.text_area(
         "Tulis komentar",
         placeholder="Tulis pendapat atau ulasanmu tentang game ini...",
+        max_chars=MAKS_KOMENTAR,
     )
     kirim_komentar = st.form_submit_button("Kirim Komentar")
     if kirim_komentar:
-        st.info("Kolom komentar belum terhubung ke penyimpanan.")
+        if not isi_komentar.strip():
+            st.warning("Komentar tidak boleh kosong.")
+        else:
+            tambah_komentar(user, game_id, isi_komentar)
+            st.rerun()
+
+daftar_komentar = ambil_komentar(game_id)
+if not daftar_komentar:
+    st.caption("Belum ada komentar untuk game ini. Jadilah yang pertama!")
+else:
+    if jumlah_komentar > len(daftar_komentar):
+        st.caption(f"Menampilkan {len(daftar_komentar)} komentar terbaru dari {jumlah_komentar}.")
+    for k in daftar_komentar:
+        with st.container(border=True):
+            kepala, aksi = st.columns([5, 1], vertical_alignment="center")
+            kepala.markdown(f"**{_teks_aman(k['nama'])}** (@{_teks_aman(k['username'])}) · {k['waktu'][:16]}")
+            if k["username"] == user:    # tombol Hapus hanya muncul di komentar milik sendiri
+                if aksi.button("Hapus", key=f"hapus_komentar_{k['id']}", width="stretch"):
+                    hapus_komentar(k["id"], user)
+                    st.rerun()
+            st.markdown(_teks_aman(k["isi"]))
