@@ -76,7 +76,7 @@ with col_judul_game:
 with col_wish_game:
     label_wish = "Hapus dari Wishlist" if _ada_di_wishlist(game_id) else "Tambah ke Wishlist"
     if st.button(label_wish, key=f"detail_wish_{game_id}", use_container_width=True):
-        _toggle_wishlist(game, rata if jumlah > 0 else 0.0)
+        _toggle_wishlist(game)
         st.rerun()
 
 kiri, kanan = st.columns([2, 3], gap="large")
