@@ -116,7 +116,7 @@ with kanan:
             horizontal=True,
         )
         btn_simpan, btn_hapus = st.columns([1, 1])
-        kirim = btn_simpan.form_submit_button("Simpan Rating", use_container_width=True)
+        kirim = btn_simpan.form_submit_button("Kirim Rating", use_container_width=True)
         hapus = btn_hapus.form_submit_button("Hapus Rating", use_container_width=True)
 
         if kirim:
