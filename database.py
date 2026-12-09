@@ -24,10 +24,10 @@ def _siapkan_skema(koneksi: sqlite3.Connection, database_baru: bool) -> None:
         )
         """
     )
-    
+
     kolom = {baris[1] for baris in koneksi.execute("PRAGMA table_info(akun)")}
     if "nama_asli" not in kolom:
-        koneksi.execute("ALTER TABLE akun ADD COLUMN nama_asli TEXT NOT NULL DEFAULT ''") 
+        koneksi.execute("ALTER TABLE akun ADD COLUMN nama_asli TEXT NOT NULL DEFAULT ''")
     koneksi.execute(
         """
         CREATE TABLE IF NOT EXISTS rating (
@@ -97,7 +97,6 @@ def _buka_koneksi() -> sqlite3.Connection:
         _SUDAH_SIAP.add(jalur)
     return koneksi
 
-
 def cari_akun(username: str) -> dict | None:
     with closing(_buka_koneksi()) as koneksi:
         baris = koneksi.execute(
@@ -131,7 +130,7 @@ def simpan_rating(username: str, game_id: int, nilai: int) -> None:
                 """,
                 (username, int(game_id), int(nilai)),
             )
-            
+
 def hapus_rating(username: str, game_id: int) -> None:
     with closing(_buka_koneksi()) as koneksi:
         with koneksi:
@@ -139,7 +138,7 @@ def hapus_rating(username: str, game_id: int) -> None:
                 "DELETE FROM rating WHERE username = ? AND game_id = ?",
                 (username, int(game_id)),
             )
-            
+
 def ambil_rating_milik(username: str, game_id: int) -> int | None:
     with closing(_buka_koneksi()) as koneksi:
         baris = koneksi.execute(
@@ -204,6 +203,7 @@ def ambil_wishlist(username: str) -> list[dict]:
         {"id": b[0], "judul": b[1], "genre": b[2], "platform": b[3], "tanggal_rilis": b[4], "thumbnail": b[5]}
         for b in baris
     ]
+
 def tambah_riwayat(username: str, kata_kunci: str, genre: str) -> None:
     with closing(_buka_koneksi()) as koneksi:
         with koneksi:
@@ -211,7 +211,7 @@ def tambah_riwayat(username: str, kata_kunci: str, genre: str) -> None:
                 "INSERT INTO riwayat (username, kata_kunci, genre) VALUES (?, ?, ?)",
                 (username, kata_kunci, genre),
             )
-            
+
 def ambil_riwayat(username: str, batas: int = 100) -> list[dict]:
     with closing(_buka_koneksi()) as koneksi:
         baris = koneksi.execute(

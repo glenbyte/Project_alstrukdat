@@ -2,13 +2,11 @@ import re
 import requests
 import streamlit as st
 from database import (
-    MAKS_KOMENTAR,
     ada_di_wishlist,
     ambil_komentar,
     hapus_komentar,
     hapus_rating,
     hapus_wishlist,
-    hitung_komentar,
     tambah_komentar,
     tambah_wishlist,
 )
