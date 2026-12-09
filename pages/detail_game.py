@@ -2,11 +2,13 @@ import re
 import requests
 import streamlit as st
 from database import (
+    MAKS_KOMENTAR,
     ada_di_wishlist,
     ambil_komentar,
     hapus_komentar,
     hapus_rating,
     hapus_wishlist,
+    hitung_komentar,
     tambah_komentar,
     tambah_wishlist,
 )
@@ -14,7 +16,7 @@ from database import (
 from auth import wajib_login
 from helper_game import ambil_detail_game, beri_rating, rata_rating, rating_milik
 
-st.set_page_config(page_title="Detail Game", page_icon="", layout="wide")
+st.set_page_config(page_title="Detail Game", layout="wide")
 user = wajib_login()
 
 HALAMAN_KATALOG = "pages/katalog_dan_kompabilitas.py"
@@ -26,9 +28,6 @@ LABEL_SYARAT = {
     "graphics": "Kartu Grafis",
     "storage": "Penyimpanan",
 }
-
-if "wishlist_f2p" not in st.session_state:
-    st.session_state["wishlist_f2p"] = []
 
 def _ada_di_wishlist(gid: int) -> bool:
     return ada_di_wishlist(user, gid)
