@@ -109,8 +109,7 @@ def kartu_game(g: dict, prefix: str, catatan: str | None = None, beban: str | No
         if beban:
             st.caption(f"Perkiraan beban PC: {IKON_BEBAN.get(beban, beban)}")
         if catatan:
-            st.write("💬 " + catatan.replace("$", "\\$"))  # \$ supaya tidak dibaca sebagai rumus
-
+            st.write(catatan.replace("$", "\\$")) 
 
 def grid_kartu(daftar: list[dict], prefix: str, kolom: int, tambahan: dict | None = None) -> None:
     tambahan = tambahan or {}
@@ -349,7 +348,7 @@ def grafik_top10(top: list[dict], ada_simulasi: bool) -> Figure:
     batang = ax.barh(posisi, nilai, color=WARNA["merah"])
     ax.set_yticks(posisi)
     ax.set_yticklabels(judul, fontsize=8)
-    ax.invert_yaxis()  # peringkat 1 di paling atas
+    ax.invert_yaxis()
     ax.bar_label(batang, fmt="%.1f", padding=3, fontsize=8)
     ax.set_xlim(0, 5.6)
     ax.set_title("Top 10 Game Rating Tertinggi" + (" (data simulasi)" if ada_simulasi else ""), fontweight="bold")

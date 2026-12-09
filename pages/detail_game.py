@@ -32,7 +32,7 @@ LABEL_SYARAT = {
 def _ada_di_wishlist(gid: int) -> bool:
     return ada_di_wishlist(user, gid)
 
-def _toggle_wishlist(game_data: dict, rata_val: float) -> None:
+def _toggle_wishlist(game_data: dict) -> None:
     gid = game_data.get("id")
     if ada_di_wishlist(user, gid):
         hapus_wishlist(user, gid)
@@ -188,7 +188,7 @@ else:
         with st.container(border=True):
             kepala, aksi = st.columns([5, 1], vertical_alignment="center")
             kepala.markdown(f"**{_teks_aman(k['nama'])}** (@{_teks_aman(k['username'])}) · {k['waktu'][:16]}")
-            if k["username"] == user:    # tombol Hapus hanya muncul di komentar milik sendiri
+            if k["username"] == user:
                 if aksi.button("Hapus", key=f"hapus_komentar_{k['id']}", width="stretch"):
                     hapus_komentar(k["id"], user)
                     st.rerun()

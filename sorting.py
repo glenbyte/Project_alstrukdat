@@ -30,7 +30,7 @@ def _gabung(kiri: list, kanan: list, menaik: bool, hitung: dict) -> list:
 
 # QUICK SORT  (divide and conquer: pilih pivot -> partisi -> urutkan)
 def quick_sort(data: list, menaik: bool, hitung: dict) -> list:
-    arr = list(data)  # salinan, supaya data asli tidak berubah
+    arr = list(data)
     _quick(arr, 0, len(arr) - 1, menaik, hitung)
     return arr
 
@@ -45,7 +45,7 @@ def _partisi(arr: list, rendah: int, tinggi: int, menaik: bool, hitung: dict) ->
     arr[tengah], arr[tinggi] = arr[tinggi], arr[tengah]
     pivot = arr[tinggi][0]
 
-    batas = rendah  # elemen di kiri 'batas' sudah dipastikan "lebih dulu dari pivot"
+    batas = rendah
     for j in range(rendah, tinggi):
         if lebih_dulu(arr[j][0], pivot, menaik, hitung):
             arr[batas], arr[j] = arr[j], arr[batas]
