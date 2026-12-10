@@ -5,15 +5,24 @@ import pandas as pd
 import streamlit as st
 from database import ambil_wishlist, hapus_wishlist
 from auth import wajib_login
+from helper_game import rata_rating 
 
 st.set_page_config(page_title="Wishlist", layout="wide")
 user = wajib_login()
 
 st.caption("Game gratis yang kamu simpan.")
 
+def _buka_detail(game_id: int) -> None:
+    st.session_state["game_dipilih"] = int(game_id)
+    st.switch_page("pages/detail_game.py")
+
+def _teks_rating(game_id: int) -> str:
+    rata, jumlah = rata_rating(game_id)
+    return "Belum ada rating" if jumlah == 0 else f"⭐ {rata} ({jumlah} rating)"
+
 daftar_wish = ambil_wishlist(user)
 ada_data = len(daftar_wish) > 0
-
+KOLOM_PER_BARIS = 4
 df_ekspor = pd.DataFrame(
     [
         {
@@ -71,20 +80,29 @@ st.divider()
 if not daftar_wish:
     st.info("Wishlist masih kosong. Buka game di Katalog atau Beranda lalu klik **Tambah ke Wishlist**.")
 else:
-    for idx, item in enumerate(daftar_wish):
-        ikon_url = item.get("thumbnail")
-        col_ikon, col_teks, col_aksi = st.columns([0.8, 5, 1.2], vertical_alignment="center")
-        with col_ikon:
-            if ikon_url:
-                st.image(ikon_url, width=56)
-            else:
-                st.write("•")
-        with col_teks:
-            st.write(
-                f"{idx + 1}. {item.get('judul', '-')} - {item.get('genre', '-')} - "
-                f"{item.get('platform', '-')} - Rilis: {item.get('tanggal_rilis', '-')}"
-            )
-        with col_aksi:
-            if st.button("Hapus", key=f"hapus_wish_{idx}_{item.get('id')}", use_container_width=True):
-                hapus_wishlist(user, item["id"])
-                st.rerun()
+    st.caption(f"{len(daftar_wish)} game di wishlist kamu. Klik judul game untuk melihat detailnya.")
+    
+for awal in range(0, len(daftar_wish), KOLOM_PER_BARIS):
+        kolom = st.columns(KOLOM_PER_BARIS)
+        for kol, item in zip(kolom, daftar_wish[awal : awal + KOLOM_PER_BARIS]):
+            with kol:
+                with st.container(border=True):
+                    if item.get("thumbnail"):
+                        st.image(item["thumbnail"], width="stretch")
+                    if st.button(
+                        item.get("judul", "Tanpa Judul"),
+                        key=f"buka_wish_{item['id']}",
+                        width="stretch",
+                        help="Klik untuk melihat detail game",
+                    ):
+                        _buka_detail(item["id"])
+                    st.caption(f"{item.get('genre', '-')} • {item.get('platform', '-')}")
+                    st.caption(f"Rilis: {item.get('tanggal_rilis', '-')}")
+                    st.caption(_teks_rating(item["id"]))
+                    if st.button(
+                        "Hapus dari Wishlist",
+                        key=f"hapus_wish_{item['id']}",
+                        width="stretch",
+                    ):
+                        hapus_wishlist(user, item["id"])
+                        st.rerun()
